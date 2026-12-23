@@ -1,4 +1,10 @@
-// 이 파일만 고치면 사이트 내용이 바뀝니다.
+// 프로그램 목록은 구글 시트에서 관리합니다. 시트를 고치면 사이트에 자동으로 반영됩니다.
+// 아래 따옴표 안에 구글 시트 주소를 통째로 붙여넣으세요. (이 파일은 이때 한 번만 고치면 됩니다)
+const SHEET_LINK = 'https://docs.google.com/spreadsheets/d/1beymBNzhsG57uj71NBuq2Wc1CVydN85CmxeRe85JOjk/edit?gid=49409946#gid=49409946';
+
+
+// ---------------------------------------------------------------
+// 아래는 시트를 못 불러올 때 대신 보여주는 예비 목록입니다. 평소에는 고칠 필요가 없습니다.
 // 누구나 볼 수 있는 파일입니다. 비밀번호, 인증키, 학생 정보는 절대 적지 마세요.
 
 const TIMETABLE_URL = 'https://script.google.com/a/macros/cham.sen.hs.kr/s/AKfycbzB0QNhmjdtSzfQo8WS9qfkTPyvGWJeFjxAqhB2INNzNj8R2El9e30veUz2VT-pzJ3A/exec';
