@@ -1,0 +1,40 @@
+// 이 파일만 고치면 사이트 내용이 바뀝니다.
+// 누구나 볼 수 있는 파일입니다. 비밀번호, 인증키, 학생 정보는 절대 적지 마세요.
+
+const TIMETABLE_URL = 'https://script.google.com/a/macros/cham.sen.hs.kr/s/AKfycbzB0QNhmjdtSzfQo8WS9qfkTPyvGWJeFjxAqhB2INNzNj8R2El9e30veUz2VT-pzJ3A/exec';
+const EXAM_URL = 'https://script.google.com/a/macros/cham.sen.hs.kr/s/AKfycbw4kHC-YucujjdSBSvbSS8YgerUOl_ol438Lrsbbdz70fgS1WJrZ3LQ5INqUGxyWM0/exec';
+
+// 출결도우미: 학생 정보가 없는 원본 시트의 주소를 쓰고, 끝은 edit이 아니라 copy로 적습니다.
+// 비워 두면('') 교사용 페이지에서 사라집니다.
+const ATTENDANCE_COPY_URL = 'https://docs.google.com/spreadsheets/d/1Tsgw2zHo44CeH_8_buYC0F7zztcM5kG-q7ZQqe5UgE8/copy';
+
+// 학생 페이지의 시간표 아래에 더 보여줄 프로그램 (지금은 없음)
+const STUDENT_PROGRAMS = [
+];
+
+// 교사용 페이지에 보여줄 프로그램
+const TEACHER_PROGRAMS = [
+  {
+    name: '학력평가 안내판',
+    desc: '교실 전자칠판에 시험 시간표와 응시 인원을 띄웁니다.',
+    buttons: [
+      { label: '안내판 열기', url: EXAM_URL },
+    ],
+  },
+  {
+    name: '학생별 시간표',
+    desc: '학번으로 학생 시간표를 찾습니다. 시간표 PDF는 관리 화면에서 올립니다.',
+    buttons: [
+      { label: '시간표 찾기', url: TIMETABLE_URL },
+      { label: '시간표 관리', url: TIMETABLE_URL + '?page=admin' },
+    ],
+  },
+];
+
+if (ATTENDANCE_COPY_URL) {
+  TEACHER_PROGRAMS.push({
+    name: '출결도우미',
+    desc: '월별 출결상황표와 결석계를 출력합니다. 내 드라이브에 사본을 만들어 쓰세요.',
+    buttons: [{ label: '내 사본 만들기', url: ATTENDANCE_COPY_URL }],
+  });
+}

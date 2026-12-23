@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>충암고 도우미</title>
+<meta name="apple-mobile-web-app-title" content="충암고 도우미">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <span class="school">충암고 도우미</span>
+  </header>
+  <main>
+    <h1>오늘 내 수업, 어디서 하지?</h1>
+    <a class="sheet" id="timetable" href="#">
+      <span class="days" id="days" aria-hidden="true"></span>
+      <span class="go">내 시간표 보기</span>
+    </a>
+    <p class="hint">학번 5자리를 준비하세요. 2학년 9반 1번이면 20901이에요.</p>
+    <ul class="list" id="more" hidden></ul>
+  </main>
+</div>
+<script src="programs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
