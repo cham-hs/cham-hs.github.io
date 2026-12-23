@@ -1,51 +1,96 @@
+/* 충암고 교표의 파란색과 노란색. 학생 시간표 앱(Common.html)과 같은 색, 글꼴, 카드 모양을 씁니다. */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
 :root {
-  --green: #1f6f5c;
-  --green-deep: #14493d;
-  --paper: #ffffff;
-  --desk: #e3ece6;
-  --line: #a9c2b7;
-  --ink: #17332b;
-  --ink-soft: #48635a;
+  --bg: #f3f5fc;
+  --card: #ffffff;
+  --ink: #171c3f;
+  --sub: #596080;
+  --line: #dfe3f1;
+  --accent: #2438cc;
+  --gold: #f9cc1f;       /* 교표의 노란색: 오늘 표시 */
+  --gold-soft: #fdeeb4;
+  --radius: 14px;
 }
-* { box-sizing: border-box; margin: 0; }
-body {
-  min-height: 100vh;
-  background: var(--desk);
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--bg);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
-  font-size: 17px;
-  line-height: 1.6;
+  font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  -webkit-font-smoothing: antialiased;
   word-break: keep-all;
 }
-.page { width: min(880px, 100% - 40px); margin: 0 auto; padding: 40px 0 56px; }
-a { color: inherit; }
+.page { max-width: 860px; margin: 0 auto; padding: 28px 18px 60px; }
 a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-.top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-.school { font-weight: 700; font-size: 1.05rem; }
-.top a { color: var(--ink-soft); font-size: .95rem; padding: 8px 0; }
-h1 { font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1.2; letter-spacing: -.03em; font-weight: 800; margin: 44px 0 24px; }
-h2 { font-size: 1.35rem; line-height: 1.35; letter-spacing: -.01em; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.school { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--accent); }
+.top a { font-size: 14px; font-weight: 600; color: var(--sub); padding: 10px 0; margin: -10px 0; }
+h1 { font-size: 26px; line-height: 1.3; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 20px; }
+h2 { font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: -.01em; margin: 0; }
 
-/* 학생용: 시간표 모양의 큰 링크 */
-.sheet { display: block; background: var(--paper); border: 2px solid var(--green-deep); text-decoration: none; }
-.days { display: grid; grid-template-columns: repeat(5, 1fr); height: clamp(170px, 34vw, 270px); }
-.day { padding: clamp(4px, 1.7vw, 14px) 0; line-height: 1.4; text-align: center; font-size: clamp(1.3rem, 4vw, 2rem); font-weight: 700; color: var(--ink-soft);
-  background: repeating-linear-gradient(to bottom, transparent 0 calc(25% - 2px), var(--line) calc(25% - 2px) 25%); }
+/* 학생용: 시간표 카드 */
+.sheet { display: block; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; text-decoration: none; }
+.days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.day {
+  height: 203px; line-height: 48px; text-align: center; font-size: 16px; font-weight: 700; color: var(--sub);
+  background:
+    linear-gradient(#f8f9fe, #f8f9fe) 0 0 / 100% 47px no-repeat,
+    repeating-linear-gradient(to bottom, var(--card) 0 51px, var(--line) 51px 52px) 0 48px / 100% 156px no-repeat,
+    var(--line);
+}
 .day + .day { border-left: 1px solid var(--line); }
-.day.today { background: var(--green); color: #fff; }
-.day.today small { display: block; font-size: 1rem; font-weight: 500; }
-.go { display: block; background: var(--green-deep); color: #fff; font-size: 1.35rem; font-weight: 700; text-align: center; padding: 20px; }
-.sheet:hover .go { background: var(--ink); }
-.hint { margin-top: 16px; color: var(--ink-soft); }
+.day.today {
+  color: var(--ink);
+  background:
+    linear-gradient(var(--gold), var(--gold)) 0 0 / 100% 48px no-repeat,
+    repeating-linear-gradient(to bottom, #fffbec 0 51px, var(--line) 51px 52px) 0 48px / 100% 156px no-repeat;
+}
+.day.today small {
+  display: block; margin: 4px; height: 43px; line-height: 43px; border-radius: 9px; border-left: 4px solid var(--gold);
+  background: var(--gold-soft); color: var(--ink); font-size: clamp(12px, 3.4vw, 15px); letter-spacing: -.02em; white-space: nowrap;
+}
+.go { display: block; margin-top: 16px; padding: 16px 20px; border-radius: 12px; background: var(--accent); color: #fff; font-size: 18px; font-weight: 700; text-align: center; }
+.hint { margin: 12px 2px 0; font-size: 14px; line-height: 1.6; color: var(--sub); }
 
 /* 프로그램 목록 */
-.list { list-style: none; padding: 0; border-top: 2px solid var(--green-deep); }
-.list li { display: grid; grid-template-columns: 1fr auto; gap: 14px 28px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--line); }
-.list p { color: var(--ink-soft); margin-top: 4px; }
-.actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.btn { display: inline-block; min-height: 46px; padding: 9px 18px; border: 2px solid var(--green); border-radius: 4px; font-weight: 700; text-decoration: none; color: var(--green-deep); }
-.btn.main { background: var(--green); color: #fff; }
-.btn:hover { background: var(--green-deep); border-color: var(--green-deep); color: #fff; }
-#more:not(:empty) { margin-top: 44px; }
-@media (max-width: 640px) { .list li { grid-template-columns: 1fr; } h1 { margin-top: 28px; } }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.list[hidden] { display: none; }
+.list li { display: grid; grid-template-columns: 1fr auto; gap: 14px 24px; align-items: center; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.list p { margin: 4px 0 0; font-size: 15px; line-height: 1.55; color: var(--sub); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { display: inline-block; padding: 12px 18px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 16px; line-height: 1.3; font-weight: 700; text-decoration: none; color: var(--accent); }
+.btn.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sheet:hover .go, .btn:hover { filter: brightness(1.08); }
+.go:active, .btn:active { transform: translateY(1px); }
+
+/* 급식 */
+.meal { margin-top: 26px; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+#more { margin-top: 10px; }
+.meal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.meal-nav { display: flex; align-items: center; gap: 4px; }
+.meal-nav button { width: 44px; height: 44px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--accent); font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.meal-nav button:focus-visible, .meal summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.meal-date { min-width: 136px; padding: 8px 10px; border-radius: 9px; text-align: center; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.meal-date.today { background: var(--gold); }
+.meal-body { min-height: 150px; }
+.meal-kind { margin: 14px 0 6px; font-size: 14px; font-weight: 600; color: var(--sub); }
+.meal-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.meal-list li { padding: 9px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.4; font-weight: 600; }
+.meal-list small { margin-left: 4px; font-size: 13px; font-weight: 400; color: var(--sub); }
+.meal-msg { margin: 16px 0; font-size: 15px; line-height: 1.6; color: var(--sub); }
+.meal-msg a { color: var(--accent); font-weight: 600; }
+.meal-info { margin-top: 10px; font-size: 14px; color: var(--sub); }
+.meal-info summary { padding: 8px 0; cursor: pointer; font-weight: 600; }
+.meal-info p { margin: 4px 0 0; line-height: 1.7; }
+
+@media (max-width: 640px) {
+  .page { padding: 22px 14px 50px; }
+  h1 { font-size: 22px; }
+  .sheet { padding: 14px; }
+  .day.today small { margin: 4px 3px; border-left: 0; font-size: 12px; letter-spacing: -.04em; }
+  .list li { grid-template-columns: 1fr; }
+  .meal-list { grid-template-columns: 1fr; }
+  .meal { padding: 16px; }
+}
