@@ -22,6 +22,13 @@
       <span class="go">내 시간표 보기</span>
     </a>
     <p class="hint">학번 5자리를 준비하세요. 2학년 9반 1번이면 20901이에요.</p>
+    <section class="find" aria-label="교실 찾기">
+      <div class="find-head"><h2>교실 찾기</h2><a href="map.html">배치도 보기</a></div>
+      <form class="find-form" action="map.html">
+        <input name="q" type="search" autocomplete="off" required placeholder="예: 2-6, 음악실" aria-label="교실 이름">
+        <button type="submit">찾기</button>
+      </form>
+    </section>
     <section class="meal" id="meal" aria-label="급식"></section>
     <ul class="list" id="more" hidden></ul>
   </main>

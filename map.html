@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>교실 찾기 - 충암고 도우미</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <span class="school">충암고 도우미</span>
+    <a id="home" href="index.html">처음으로</a>
+  </header>
+  <main>
+    <h1>교실 찾기</h1>
+    <section class="find" aria-label="교실 검색">
+      <form class="find-form" id="form" action="map.html">
+        <input id="q" name="q" type="search" autocomplete="off" placeholder="예: 2-6, 음악실" aria-label="교실 이름">
+        <input id="from" name="from" type="hidden">
+        <button type="submit">찾기</button>
+      </form>
+      <div class="found" id="found" aria-live="polite"></div>
+    </section>
+    <div class="tabs" id="tabs" role="group" aria-label="건물 고르기"></div>
+    <div class="plan-card"><div class="plan-scroll" id="scroll"><div class="plan" id="plan"></div></div></div>
+    <p class="hint">2025학년도 학교교육계획서 기준이에요. 칸을 누르면 이름과 층이 나와요.</p>
+  </main>
+</div>
+<script src="map.js"></script>
+</body>
+</html>
