@@ -50,54 +50,54 @@
     fill(document.getElementById('more'), list.student);
   }
 
+  var page = document.getElementById('teacher') ? '교사' : '학생';
+
   // 구글 시트의 표를 화면용 목록으로 바꿈
-  // 열 순서: 보이기, 대상, 이름, 설명, 버튼1 이름, 버튼1 링크, 버튼2 이름, 버튼2 링크
+  // 열 순서: 보이기, 이름, 설명, 버튼1 이름, 버튼1 링크, 버튼2 이름, 버튼2 링크
+  // 탭을 나누기 전의 시트는 두 번째 열이 '대상'이라, 그 열로 골라냄
   function parse(table) {
+    var old = ((table.cols[1] && table.cols[1].label) || '').trim() === '대상';
     var list = { timetable: TIMETABLE_URL, student: [], teacher: [] };
-    var used = 0;
+    var items = page === '교사' ? list.teacher : list.student;
     table.rows.forEach(function (r) {
-      var v = [];
-      for (var i = 0; i < 8; i++) {
-        var c = r.c[i];
-        v.push(c && c.v != null ? String(c.v).trim() : '');
-      }
+      var v = r.c.map(function (c) { return c && c.v != null ? String(c.v).trim() : ''; });
+      while (v.length < 8) v.push('');
       if (v[0] !== '예') return;
-      var buttons = [[v[4], v[5]], [v[6], v[7]]].filter(function (b) {
+      var target = old ? v.splice(1, 1)[0] : page;
+      if (!v[1] || target.split('+').indexOf(page) < 0) return;
+      var buttons = [[v[3], v[4]], [v[5], v[6]]].filter(function (b) {
         return /^https:\/\/\S+$/.test(b[1]);
       }).map(function (b) { return { label: b[0] || '열기', url: b[1] }; });
-      if (!buttons.length) return;
-      if (v[1] === '학생 첫 화면 시간표') { list.timetable = buttons[0].url; used++; return; }
-      if (!v[2]) return;
-      var item = { name: v[2], desc: v[3], buttons: buttons };
-      if (v[1] === '학생' || v[1] === '학생+교사') { list.student.push(item); used++; }
-      if (v[1] === '교사' || v[1] === '학생+교사') { list.teacher.push(item); used++; }
+      if (buttons.length) items.push({ name: v[1], desc: v[2], buttons: buttons });
     });
-    return used ? list : null;
+    return items.length || !old ? list : null;
   }
 
   // 1) 지난번에 받아 둔 목록이나 예비 목록을 바로 보여주고
+  var KEY = 'programs-' + page;
   var first = { timetable: TIMETABLE_URL, student: STUDENT_PROGRAMS, teacher: TEACHER_PROGRAMS };
   var id = (SHEET_LINK.match(/\/spreadsheets\/d\/([\w-]+)/) || [])[1];
   if (id) {
     try {
-      var saved = JSON.parse(localStorage.getItem('programs'));
+      var saved = JSON.parse(localStorage.getItem(KEY));
       if (saved && saved.id === id) first = saved.list;
+      localStorage.removeItem('programs');
     } catch (e) {}
   }
   show(first);
 
-  // 2) 시트에서 최신 목록을 받아 바꿔 줌
+  // 2) 시트의 '학생' 또는 '교사' 탭에서 최신 목록을 받아 바꿔 줌
   if (id) {
     window.onPrograms = function (res) {
       if (!res || !res.table) return;
       var list = parse(res.table);
       if (!list) return;
       show(list);
-      try { localStorage.setItem('programs', JSON.stringify({ id: id, list: list })); } catch (e) {}
+      try { localStorage.setItem(KEY, JSON.stringify({ id: id, list: list })); } catch (e) {}
     };
     var s = document.createElement('script');
-    s.src = 'https://docs.google.com/spreadsheets/d/' + id +
-      '/gviz/tq?headers=1&tqx=out:json;responseHandler:onPrograms&t=' + Date.now();
+    s.src = 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?headers=1&sheet=' + encodeURIComponent(page) +
+      '&tqx=out:json;responseHandler:onPrograms&t=' + Date.now();
     document.body.append(s);
   }
 })();

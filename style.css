@@ -152,6 +152,10 @@ h1 + .find { margin-top: 0; }
 .find-form button { padding: 12px 20px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .found p { margin: 16px 0 0; font-size: 17px; line-height: 1.5; }
 .found strong { padding: 4px 10px; border-radius: 9px; background: var(--gold); white-space: nowrap; }
+.find + .find { margin-top: 10px; }
+.find-form button:disabled { opacity: .55; cursor: default; }
+.who-line b { margin-right: 4px; font-weight: 700; }
+.who-line a { margin-left: 6px; font-size: 15px; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .picks, .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .picks { margin-top: 10px; }
 .tabs { margin: 26px 0 10px; }
