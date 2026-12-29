@@ -9,7 +9,7 @@ const SHEET_LINK = 'https://docs.google.com/spreadsheets/d/1beymBNzhsG57uj71NBuq
 
 const TIMETABLE_URL = 'https://script.google.com/a/macros/cham.sen.hs.kr/s/AKfycbzB0QNhmjdtSzfQo8WS9qfkTPyvGWJeFjxAqhB2INNzNj8R2El9e30veUz2VT-pzJ3A/exec';
 // 교직원 자리와 시간표(staff.html)가 자료를 받아오는 주소. 암호 접속용으로 따로 만든 배포의 /exec 주소입니다.
-const STAFF_URL = '';
+const STAFF_URL = 'https://script.google.com/macros/s/AKfycbyGCeL_zh2-nYNp7vdsW_qTtruH_xlNcUfb4iXrXZmaRAH367S1mrb11_Jw2Q7lR8jh/exec';
 // 위 주소가 있으면, 목록에 적힌 자리 찾기(구글 로그인) 링크를 암호로 여는 staff.html 로 바꿔 줍니다.
 const SEAT_ID = 'AKfycbzGB-TM-vP6kKsW0VhZrWXtzT4tIoOIht1kyiyL9UO2JkCTgdMTV-6Mz_iGLR8stYc';
 const EXAM_URL = 'https://script.google.com/a/macros/cham.sen.hs.kr/s/AKfycbw4kHC-YucujjdSBSvbSS8YgerUOl_ol438Lrsbbdz70fgS1WJrZ3LQ5INqUGxyWM0/exec';
