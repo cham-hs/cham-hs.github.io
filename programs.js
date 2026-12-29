@@ -41,6 +41,16 @@ const TEACHER_PROGRAMS = [
   },
 ];
 
+// 시트에 적지 않아도 교사용 페이지에 나오는, 이 사이트에 들어 있는 프로그램
+const BUILT_IN = [
+  {
+    name: '명렬표 도우미',
+    desc: '우리 반 명단으로 체크, 날짜, 서명, 메모 명렬표를 인쇄하고 화면에서 제출을 확인합니다.',
+    buttons: [{ label: '열기', url: 'roster.html' }],
+  },
+];
+TEACHER_PROGRAMS.push(BUILT_IN[0]);
+
 if (ATTENDANCE_COPY_URL) {
   TEACHER_PROGRAMS.push({
     name: '출결도우미',

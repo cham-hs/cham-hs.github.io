@@ -1,0 +1,408 @@
+// 명렬표 도우미. 명단은 이 기기 안에서만 다루고 어디로도 보내지 않습니다.
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'roster', XLSX_JS = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+    EXCEL_JS = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+  // 학교 명렬표 양식의 칸 너비 (학년, 반, 번호, 성명, 비고)
+  var FORM = [7.2, 7.2, 7.2, 14.2, 28.6];
+  var FORMS = [
+    { id: 'basic', name: '기본', desc: '학교 양식 그대로' },
+    { id: 'check', name: '체크', desc: '회수, 준비물 확인' },
+    { id: 'date', name: '날짜', desc: '한 달 조회, 점검' },
+    { id: 'sign', name: '서명', desc: '배부, 이수 확인' },
+    { id: 'memo', name: '메모', desc: '상담, 관찰 기록' }
+  ];
+  var rows = [], cls = '', form = 'basic', lists = [], cur = 0, tab = 'print';
+
+  function el(tag, c, text) {
+    var e = document.createElement(tag);
+    if (c) e.className = c;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function button(text, on, click) {
+    var b = el('button', '', text);
+    b.type = 'button';
+    if (on != null) b.setAttribute('aria-pressed', on);
+    b.onclick = click;
+    return b;
+  }
+  function script(src, name) {
+    if (window[name]) return Promise.resolve();
+    return new Promise(function (ok, no) {
+      var s = el('script');
+      s.src = src; s.onload = ok;
+      s.onerror = function () { s.remove(); no(new Error('엑셀 도구를 내려받지 못했어요. 인터넷 연결을 확인해 주세요.')); };
+      document.head.append(s);
+    });
+  }
+
+  /* ---------- 명단 읽기 ---------- */
+  function clean(v) { return String(v == null ? '' : v).replace(/[\s\u00a0]+/g, ' ').trim(); }
+  function digits(v) { var m = clean(v).match(/\d+/); return m ? String(Number(m[0])) : ''; }
+  function split(id) { return /^\d{5}$/.test(id) ? [id[0], String(Number(id.slice(1, 3))), String(Number(id.slice(3)))] : null; }
+
+  // 칸으로 나뉜 표에서 학년, 반, 번호, 이름을 찾음. 머리글이 없으면 이름 앞의 숫자로 짐작함
+  function read(table) {
+    var head = -1, at = {};
+    table.slice(0, 15).some(function (r, i) {
+      var t = r.map(function (v) { return clean(v).replace(/\s/g, ''); }), n = -1;
+      t.forEach(function (v, k) { if (n < 0 && /^(성명|이름|학생명|학생이름|학생성명)$/.test(v)) n = k; });
+      if (n < 0) return false;
+      head = i;
+      at = { name: n, no: t.indexOf('번호'), grade: t.indexOf('학년'), cls: t.indexOf('반'), id: t.indexOf('학번') };
+      return true;
+    });
+    var out = [], g = '', c = '';
+    table.slice(head + 1).forEach(function (r) {
+      var s = { g: '', c: '', n: '', name: '' }, id;
+      r = r.map(clean);
+      if (head >= 0) {
+        s.name = r[at.name] || '';
+        // 합쳐진 칸처럼 비어 있으면 윗줄의 학년과 반을 이어 씀
+        if (at.grade >= 0) s.g = g = digits(r[at.grade]) || g;
+        if (at.cls >= 0) s.c = c = digits(r[at.cls]) || c;
+        if (at.no >= 0) s.n = digits(r[at.no]);
+        id = at.id >= 0 && split(digits(r[at.id]));
+      } else {
+        if (r.filter(Boolean).length === 1) {
+          var m = r.filter(Boolean)[0].match(/^((?:\d+[\s.,번)-]*)*)(.*)$/);
+          r = (m[1].match(/\d+/g) || []).concat(m[2]);
+        }
+        var k = 0, nums = [];
+        while (k < r.length && (r[k] === '' || /^\d+\s*(학년|반|번)?\.?$/.test(r[k]))) { if (r[k]) nums.push(digits(r[k])); k++; }
+        s.name = r[k] || '';
+        id = nums.length === 1 && split(nums[0]);
+        if (nums.length) s.n = nums[nums.length - 1];
+        if (nums.length > 1) s.c = nums[nums.length - 2];
+        if (nums.length > 2) s.g = nums[nums.length - 3];
+      }
+      if (id) { s.g = id[0]; s.c = id[1]; s.n = id[2]; }
+      if (s.name && /[^\d\W]|[가-힣]/.test(s.name)) out.push(s);
+    });
+    // 번호가 하나도 없으면 순서대로 붙임
+    if (out.length && !out.some(function (s) { return s.n; })) out.forEach(function (s, i) { s.n = String(i + 1); });
+    return out;
+  }
+  function fromText(t) {
+    return read(t.split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (l) { return l.split('\t'); }));
+  }
+  function toText(list) {
+    var full = list.some(function (s) { return s.g || s.c; });
+    return list.map(function (s) { return (full ? [s.g, s.c, s.n, s.name] : [s.n, s.name]).join('\t'); }).join('\n');
+  }
+  function key(s) { return (s.g || '') + '-' + (s.c || ''); }
+  function label(k) { var p = k.split('-'); return (p[0] ? p[0] + '학년 ' : '') + (p[1] ? p[1] + '반' : '') || '명단'; }
+  function classes() { var a = []; rows.forEach(function (s) { if (a.indexOf(key(s)) < 0) a.push(key(s)); }); return a; }
+  function group(k) { return rows.filter(function (s) { return key(s) === k; }); }
+
+  $('file').onchange = function () {
+    var f = this.files[0], me = this;
+    if (!f) return;
+    $('msg').textContent = '';
+    Promise.all([f.arrayBuffer(), script(XLSX_JS, 'XLSX')]).then(function (v) {
+      var book = XLSX.read(new Uint8Array(v[0]), { type: 'array' }), all = [];
+      book.SheetNames.forEach(function (n) { all = all.concat(read(XLSX.utils.sheet_to_json(book.Sheets[n], { header: 1, raw: false, defval: '' }))); });
+      if (!all.length) throw new Error('이름이 적힌 줄을 찾지 못했어요. 성명 칸에 이름을 채웠는지 확인해 주세요.');
+      $('text').value = toText(all);
+      apply();
+    }).catch(function (e) { $('msg').textContent = e.message; }).then(function () { me.value = ''; });
+  };
+
+  function apply() {
+    var list = fromText($('text').value);
+    if (!list.length) { $('msg').textContent = '이름을 찾지 못했어요. 번호와 이름을 한 줄에 한 명씩 넣어 주세요.'; return; }
+    rows = list;
+    var all = classes();
+    if (all.indexOf(cls) < 0) cls = all[0];
+    save();
+    show();
+  }
+  $('use').onclick = apply;
+  $('cancel').onclick = show;
+  $('edit').onclick = function () {
+    $('text').value = toText(rows);
+    $('msg').textContent = '';
+    $('input').hidden = false; $('cancel').hidden = false; $('work').hidden = true;
+  };
+  $('wipe').onclick = function () {
+    if (!confirm('명단과 체크 기록을 이 기기에서 지울까요?')) return;
+    try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {}
+    location.reload();
+  };
+
+  // 기억하기를 켜지 않으면 이 창을 닫을 때 지워짐
+  function save() {
+    var keep = $('keep').checked, v = JSON.stringify({ rows: rows, cls: cls, lists: lists, cur: cur });
+    try {
+      (keep ? sessionStorage : localStorage).removeItem(KEY);
+      (keep ? localStorage : sessionStorage).setItem(KEY, v);
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var kept = localStorage.getItem(KEY), d = JSON.parse(kept || sessionStorage.getItem(KEY));
+      $('keep').checked = !!kept;
+      if (d && d.rows && d.rows.length) { rows = d.rows; cls = d.cls; lists = d.lists || []; cur = d.cur || 0; return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  function show() {
+    $('input').hidden = true; $('work').hidden = false;
+    var all = classes();
+    $('who').textContent = all.length > 1 ? all.length + '개 반, ' + rows.length + '명' : label(all[0]) + ' ' + rows.length + '명';
+    $('kept').textContent = $('keep').checked ? '이 기기에 저장돼 있어요.' : '창을 닫으면 명단이 지워져요.';
+    $('classes').textContent = '';
+    if (all.length > 1) all.concat(tab === 'print' ? ['*'] : []).forEach(function (k) {
+      $('classes').append(button(k === '*' ? '모든 반 한 번에' : label(k), k === cls, function () { cls = k; save(); show(); }));
+    });
+    $('print').hidden = tab !== 'print'; $('check').hidden = tab !== 'check';
+    $('t-print').setAttribute('aria-pressed', tab === 'print');
+    $('t-check').setAttribute('aria-pressed', tab === 'check');
+    if (tab === 'print') preview(); else board();
+  }
+  $('t-print').onclick = function () { tab = 'print'; show(); };
+  $('t-check').onclick = function () { tab = 'check'; if (cls === '*') cls = classes()[0]; show(); };
+
+  /* ---------- 인쇄용 명렬표 ---------- */
+  function names(v) { return v.split(',').map(clean).filter(Boolean); }
+  function mask(n) { return $('mask').checked && n.length > 1 ? n[0] + (n.length > 2 ? n.slice(1, -1).replace(/./g, '*') + n.slice(-1) : '*') : n; }
+
+  // 이름 뒤에 붙는 칸들. w 는 칸 너비 비율
+  function extras() {
+    if (form === 'check') {
+      var c = names($('cols').value);
+      return (c.length ? c : ['확인']).map(function (n) { return { t: n, w: 1 }; }).concat({ t: '비고', w: 1.4 });
+    }
+    if (form === 'date') {
+      var m = $('month').value.split('-').map(Number), off = names($('off').value).map(digits), out = [];
+      for (var d = 1, end = m[0] ? new Date(m[0], m[1], 0).getDate() : 0; d <= end; d++) {
+        var w = new Date(m[0], m[1] - 1, d).getDay();
+        if (w && w < 6 && off.indexOf(String(d)) < 0) out.push({ t: d + '\n' + '일월화수목금토'[w], w: 1 });
+      }
+      return out.concat({ t: '비고', w: 2 });
+    }
+    if (form === 'sign') return [{ t: '서명', w: 2 }, { t: '비고', w: 1.6 }];
+    if (form === 'memo') { var k = names($('memos').value); return (k.length ? k : ['내용']).map(function (n) { return { t: n, w: k.length > 1 && /^(날짜|일시|시간|확인|점수)$/.test(n) ? .3 : 1 }; }); }
+    return [{ t: '비고', w: 1 }];
+  }
+
+  // 화면과 엑셀이 함께 쓰는 표: 칸 이름, 너비(mm), 줄
+  function table(k) {
+    var list = group(k), more = extras(), wide = more.length > 12, W = wide ? 271 : 182, i;
+    var base = [], body = list.map(function () { return []; });
+    [['학년', 'g'], ['반', 'c'], ['번호', 'n'], ['성명', 'name']].forEach(function (b, j) {
+      if (j < 2 && !list.some(function (s) { return s[b[1]]; })) return;
+      base.push({ t: b[0], w: form === 'basic' ? FORM[j] : [10, 9, 11, 23][j], n: j === 3 });
+      list.forEach(function (s, r) { body[r].push(j === 3 ? mask(s.name) : s[b[1]]); });
+    });
+    var used = base.reduce(function (a, b) { return a + b.w; }, 0);
+    if (form === 'basic') {
+      var all = used + FORM[4];
+      base.forEach(function (b) { b.w = b.w / all * W; });
+      more[0].w = FORM[4] / all * W;
+    } else {
+      var sum = more.reduce(function (a, b) { return a + b.w; }, 0);
+      more.forEach(function (b) { b.w = b.w / sum * (W - used); });
+    }
+    for (i = Math.min(20, Math.max(0, Number($('extra').value) || 0)); i--;) body.push(base.map(function () { return ''; }));
+    body.forEach(function (r) { more.forEach(function () { r.push(''); }); });
+    return { cols: base.concat(more), rows: body, wide: wide, small: more.length > 7, title: clean($('title').value), who: label(k) === '명단' ? '' : label(k), n: list.length };
+  }
+
+  function sheets(t) {
+    var room = (t.wide ? 187 : 270) - 12, hh = t.small ? 10 : 8.5, least = t.wide ? 5 : 6;
+    var per = Math.floor((room - hh) / least), pages = Math.ceil(t.rows.length / per) || 1, out = [];
+    per = Math.ceil(t.rows.length / pages);
+    var h = Math.min(form === 'memo' || form === 'sign' ? 14 : 9, (room - hh) / per);
+    for (var p = 0; p < pages; p++) {
+      var paper = el('div', 'paper' + (t.wide ? ' wide' : '')), head = el('div', 'p-head'), tb = el('table', t.small ? 's' : ''), cg = el('colgroup'), th = el('thead'), tr = el('tr'), body = el('tbody');
+      head.append(el('b', '', t.title || '명렬표'), el('span', '', t.who + (t.who ? ' ' : '') + t.n + '명' + (pages > 1 ? ' (' + (p + 1) + '/' + pages + ')' : '')));
+      t.cols.forEach(function (c) {
+        var g = el('col'), x = el('th');
+        g.style.width = c.w + 'mm';
+        c.t.split('\n').forEach(function (v, i) { if (i) x.append(el('br')); x.append(v); });
+        cg.append(g); tr.append(x);
+      });
+      tr.style.height = hh + 'mm';
+      th.append(tr);
+      t.rows.slice(p * per, (p + 1) * per).forEach(function (r) {
+        var l = el('tr');
+        l.style.height = h + 'mm';
+        r.forEach(function (v, i) {
+          var d = el('td', t.cols[i].n ? 'n' : '', v);
+          if (t.cols[i].n && v.length > 5) d.style.fontSize = Math.max(6, 50 / v.length) + 'pt';
+          l.append(d);
+        });
+        body.append(l);
+      });
+      tb.append(cg, th, body);
+      paper.append(head, tb);
+      out.push(paper);
+    }
+    return out;
+  }
+
+  var pageRule = el('style');
+  document.head.append(pageRule);
+
+  function preview() {
+    $('forms').textContent = '';
+    FORMS.forEach(function (f) {
+      var b = button(f.name, f.id === form, function () { form = f.id; preview(); });
+      b.append(el('small', '', f.desc));
+      $('forms').append(b);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-for]'), function (d) { d.hidden = d.dataset.for !== form; });
+    var box = $('papers'), wide = false;
+    box.textContent = '';
+    (cls === '*' ? classes() : [cls]).forEach(function (k) {
+      var t = table(k);
+      wide = t.wide;
+      sheets(t).forEach(function (p) { var w = el('div', 'wrap'); w.append(p); box.append(w); });
+    });
+    pageRule.textContent = '@page { size: A4 ' + (wide ? 'landscape' : 'portrait') + '; margin: 0; }';
+    fit();
+  }
+  function fit() {
+    var full = $('papers').clientWidth;
+    if (!full) return;
+    Array.prototype.forEach.call($('papers').children, function (w) {
+      var p = w.firstChild, z = Math.min(1, (full - 2) / p.offsetWidth);
+      p.style.transform = 'scale(' + z + ')';
+      w.style.width = p.offsetWidth * z + 2 + 'px';
+      w.style.height = p.offsetHeight * z + 2 + 'px';
+    });
+  }
+  window.addEventListener('resize', fit);
+  ['title', 'cols', 'month', 'off', 'memos', 'extra'].forEach(function (id) { $(id).oninput = preview; });
+  $('mask').onchange = preview;
+  $('go').onclick = function () { window.print(); };
+
+  /* ---------- 엑셀 ---------- */
+  function send(book, name) {
+    return book.xlsx.writeBuffer().then(function (b) {
+      var a = el('a'), u = URL.createObjectURL(new Blob([b], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      a.href = u;
+      a.download = name.replace(/[\\/:*?"<>|]/g, ' ') + '.xlsx';
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+    });
+  }
+  // 학교 양식과 같은 모양: 맑은 고딕 11, 회색 머리글, 가는 테두리
+  function fill(ws, cols, body, widths, title) {
+    var line = { style: 'thin' }, edge = { top: line, left: line, bottom: line, right: line };
+    if (title) {
+      ws.addRow([title]);
+      ws.getRow(1).font = { name: '맑은 고딕', size: 14, bold: true };
+      ws.getRow(1).height = 26;
+    }
+    [cols].concat(body).forEach(function (r, i) {
+      var row = ws.addRow(r.map(function (v) { return i && /^\d+$/.test(v) ? Number(v) : v; }));
+      row.height = i ? 20 : cols.some(function (c) { return c.indexOf('\n') > 0; }) ? 32 : 20;
+      r.forEach(function (v, k) {
+        var c = row.getCell(k + 1);
+        c.font = { name: '맑은 고딕', size: 11 };
+        c.border = edge;
+        c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        if (!i) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDDDDDD' } };
+      });
+    });
+    widths.forEach(function (w, i) { ws.getColumn(i + 1).width = w; });
+  }
+  function page(wide, n) { return { pageSetup: { paperSize: 9, orientation: wide ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: n > 45 ? 0 : 1, horizontalCentered: true } }; }
+  function busy(b, msg, work) {
+    b.disabled = true;
+    msg.textContent = '';
+    script(EXCEL_JS, 'ExcelJS').then(work).catch(function (e) { msg.textContent = e.message || '엑셀을 만들지 못했어요.'; }).then(function () { b.disabled = false; });
+  }
+  $('excel').onclick = function () {
+    busy(this, $('msg2'), function () {
+      var book = new ExcelJS.Workbook(), t;
+      (cls === '*' ? classes() : [cls]).forEach(function (k) {
+        t = table(k);
+        var scale = form === 'basic' ? 64.4 / (t.wide ? 271 : 182) : .55;
+        fill(book.addWorksheet(label(k), page(t.wide, t.rows.length)), t.cols.map(function (c) { return c.t; }), t.rows, t.cols.map(function (c) { return Math.max(3.6, c.w * scale); }), t.title);
+      });
+      return send(book, (t.title || '명렬표') + (cls === '*' || !t.who ? '' : ' ' + t.who));
+    });
+  };
+  $('blank').onclick = function () {
+    busy(this, $('msg'), function () {
+      var book = new ExcelJS.Workbook(), body = [];
+      for (var i = 0; i < 30; i++) body.push(['', '', '', '', '']);
+      fill(book.addWorksheet('명렬표', page(false, 30)), ['학년', '반', '번호', '성명', '비고'], body, FORM, '');
+      return send(book, '학생명렬표_양식');
+    });
+  };
+
+  /* ---------- 화면에서 체크 ---------- */
+  function sid(s) { return key(s) + '-' + s.n + '-' + s.name; }
+  function board() {
+    var box = $('lists'), L = lists[cur];
+    box.textContent = '';
+    lists.forEach(function (x, i) { box.append(button(x.name, i === cur, function () { cur = i; save(); board(); })); });
+    $('board').hidden = !L;
+    if (!L) return;
+    var list = group(cls), left = list.filter(function (s) { return !L.done[sid(s)]; });
+    $('b-name').textContent = L.name;
+    $('b-count').textContent = list.length + '명 중 ' + (list.length - left.length) + '명 냈어요';
+    $('b-left').textContent = left.length ? left.map(function (s) { return s.n + '번 ' + s.name; }).join(', ') : '모두 냈어요.';
+    $('copy').disabled = $('copyno').disabled = !left.length;
+    $('b-msg').textContent = '';
+    var g = $('grid'), focus = document.activeElement && document.activeElement.parentNode === g ? Array.prototype.indexOf.call(g.children, document.activeElement) : -1;
+    g.textContent = '';
+    list.forEach(function (s) {
+      var b = button('', !!L.done[sid(s)], function () {
+        if (L.done[sid(s)]) delete L.done[sid(s)]; else L.done[sid(s)] = 1;
+        save(); board();
+      });
+      b.append(el('small', '', s.n + '번'), s.name);
+      g.append(b);
+    });
+    if (focus >= 0 && g.children[focus]) g.children[focus].focus({ preventScroll: true });
+  }
+  $('add').onsubmit = function (e) {
+    e.preventDefault();
+    var n = clean($('new').value);
+    if (!n) return $('new').focus();
+    lists.push({ name: n, done: {} });
+    cur = lists.length - 1;
+    $('new').value = '';
+    $('new').blur();
+    save(); board();
+  };
+  function copy(withName) {
+    var L = lists[cur], left = group(cls).filter(function (s) { return !L.done[sid(s)]; });
+    var t = '[' + L.name + '] 미제출 ' + left.length + '명\n' + left.map(function (s) { return s.n + '번' + (withName ? ' ' + s.name : ''); }).join(', ');
+    function old() {
+      var a = el('textarea');
+      a.value = t; document.body.append(a); a.select();
+      var ok = document.execCommand('copy');
+      a.remove();
+      if (!ok) throw new Error();
+    }
+    (navigator.clipboard ? navigator.clipboard.writeText(t).catch(old) : new Promise(function (r) { old(); r(); }))
+      .then(function () { $('b-msg').textContent = '복사했어요. 톡방에 붙여넣으세요.'; }, function () { $('b-msg').textContent = '복사하지 못했어요. 위 글을 길게 눌러 복사해 주세요.'; });
+  }
+  $('copy').onclick = function () { copy(true); };
+  $('copyno').onclick = function () { copy(false); };
+  $('clear').onclick = function () {
+    if (!confirm('이 반의 체크를 모두 풀까요?')) return;
+    group(cls).forEach(function (s) { delete lists[cur].done[sid(s)]; });
+    save(); board();
+  };
+  $('drop').onclick = function () {
+    if (!confirm("'" + lists[cur].name + "' 체크를 지울까요?")) return;
+    lists.splice(cur, 1);
+    cur = Math.max(0, cur - 1);
+    save(); board();
+  };
+
+  var now = new Date();
+  $('month').value = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2);
+  $('cols').value = '1차, 2차, 3차';
+  $('memos').value = '날짜, 내용';
+  if (load()) show();
+})();

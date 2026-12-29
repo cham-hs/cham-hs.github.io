@@ -66,9 +66,11 @@
     var old = ((table.cols[1] && table.cols[1].label) || '').trim() === '대상';
     var list = { timetable: TIMETABLE_URL, student: [], teacher: [] };
     var items = page === '교사' ? list.teacher : list.student;
+    var named = {};
     table.rows.forEach(function (r) {
       var v = r.c.map(function (c) { return c && c.v != null ? String(c.v).trim() : ''; });
       while (v.length < 8) v.push('');
+      named[(old ? v[2] : v[1]) || ''] = 1;
       if (v[0] !== '예') return;
       var target = old ? v.splice(1, 1)[0] : page;
       if (!v[1] || target.split('+').indexOf(page) < 0) return;
@@ -77,6 +79,8 @@
       }).map(function (b) { return { label: b[0] || '열기', url: b[1] }; });
       if (buttons.length) items.push({ name: v[1], desc: v[2], buttons: buttons });
     });
+    // 사이트에 들어 있는 프로그램. 시트에 같은 이름을 적으면 시트 내용을 따름 (보이기를 '아니오'로 하면 숨김)
+    if (page === '교사') BUILT_IN.forEach(function (p) { if (!named[p.name]) items.push(p); });
     return items.length || !old ? list : null;
   }
 
