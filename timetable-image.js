@@ -99,13 +99,11 @@ window.TimetableImage = (function () {
   }
   function over(h) { return 1.05 / (light(h) + .05) >= (light(h) + .05) / (light('#1b1b2b') + .05) ? '#ffffff' : '#1b1b2b'; }
 
-  // 과목마다 나온 순서대로 색을 하나씩 줌. 과목이 한두 개뿐이면(선생님 시간표) 반마다 다르게
+  // 과목마다 나온 순서대로 색을 하나씩 줌. 선생님 시간표(base 가 있음)는 분반마다 다르게
   function painter(P) {
-    var seen = [], bases = {}, all = [];
+    var seen = [], all = [];
     data.periods.forEach(function (q) { data.days.forEach(function (d) { all = all.concat(data.cells[q + '-' + d] || []); }); });
-    all.forEach(function (it) { bases[it.base || it.subject] = 1; });
-    var byRoom = Object.keys(bases).length < 3;
-    function key(it) { return byRoom ? (it.info && it.info[0]) || it.subject : (it.base || it.subject).replace(/[A-Z]$/, ''); }
+    function key(it) { return it.base ? it.subject : it.subject.replace(/[A-Z]$/, ''); }
     all.forEach(function (it) { if (seen.indexOf(key(it)) < 0) seen.push(key(it)); });
     return function (it) { return P.set[Math.max(0, seen.indexOf(key(it))) % P.set.length]; };
   }
@@ -213,7 +211,7 @@ window.TimetableImage = (function () {
 
   function cell(t, it, x, y, w, h) {
     var c = t.c, u = t.u, P = t.P, kind = t.S.id, phone = t.phone, big = t.S.big || 1;
-    var own = P.id === 'cham' && kind === 'card' && data.color(it.base || it.subject);
+    var own = P.id === 'cham' && kind === 'card' && !it.base && data.color(it.subject);
     var strong = own ? own[0] : t.paint(it), ink = P.ink, sub = P.sub, center = kind === 'sticker';
     var pad = (phone ? 1.1 : 1.3) * u, bar = kind === 'card' ? .7 * u : 0, b;
     c.save();
@@ -305,11 +303,22 @@ window.TimetableImage = (function () {
 
   // 디자인 단추의 작은 그림. 지금 고른 색과 내 과목으로 그림
   function thumbs() {
+    // 수업이 가장 많이 든 두 요일 x 두 교시를 보여줌
+    var best = -1, days, periods;
+    data.days.forEach(function (d, i) {
+      if (i && i > data.days.length - 2) return;
+      data.periods.forEach(function (q, k) {
+        if (k && k > data.periods.length - 2) return;
+        var a = data.days.slice(i, i + 2), b = data.periods.slice(k, k + 2), n = 0;
+        a.forEach(function (x) { b.forEach(function (y) { if (data.cells[y + '-' + x]) n++; }); });
+        if (n > best) { best = n; days = a; periods = b; }
+      });
+    });
     STYLES.forEach(function (S, i) {
       var b = box.styles.children[i], shown = data;
       function paint() {
         if (shown !== data) return;
-        var cv = draw({ w: 200, h: 168, bare: true, days: data.days.slice(0, 2), periods: data.periods.slice(0, 2), style: S.id, color: look.color });
+        var cv = draw({ w: 200, h: 168, bare: true, days: days, periods: periods, style: S.id, color: look.color });
         if (b.firstChild.tagName === 'CANVAS') b.firstChild.remove();
         cv.setAttribute('aria-hidden', 'true');
         b.prepend(cv);
