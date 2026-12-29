@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>교직원 자리와 시간표 - 충암고 도우미</title>
-<link rel="icon" href="icon.png?v=1229-7">
+<link rel="icon" href="icon.png?v=1229-8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root { --bg:#f3f5fc; --card:#fff; --ink:#171c3f; --sub:#596080; --line:#dfe3f1; --accent:#2438cc; --soft:#e6e9fb; --gold:#f9cc1f; --radius:14px; }
@@ -112,6 +112,10 @@ a.room::after { content: " ›"; }
   .see:disabled { opacity: .55; }
   .keep { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 15px; cursor: pointer; }
   .keep input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+  #upload { margin-top: 10px; }
+  #upload h2 { margin: 0 0 6px; font-size: 18px; }
+  #upload input[type=file] { display: block; width: 100%; margin: 12px 0 0; font-size: 15px; }
+  #up-warn { margin: 10px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: #b3261e; }
   .bar { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
   .bar a, #out { padding: 6px 0; border: 0; background: none; color: var(--sub); font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
   #out { margin-right: 16px; }
@@ -157,11 +161,20 @@ a.room::after { content: " ›"; }
     <div class="tabs" id="tabs" role="group" aria-label="장소 고르기"></div>
     <div id="view"></div>
     <p class="note">자리를 누르면 이름과 내선번호가 나와요.</p>
+    <section class="card" id="upload" aria-label="교사 시간표 올리기" hidden>
+      <h2>교사 시간표 올리기</h2>
+      <p class="note" id="up-now"></p>
+      <input type="file" id="up-file" accept=".xlsx,.xls" aria-label="전체교사 시간표 엑셀">
+      <p class="msg" id="up-msg" aria-live="polite"></p>
+      <ul id="up-warn"></ul>
+      <button type="button" class="see" id="up-save" hidden>이 시간표로 바꾸기</button>
+    </section>
   </div>
 </div>
 
-<script src="programs.js?v=1229-7"></script>
-<script src="timetable-image.js?v=1229-7"></script>
-<script src="staff.js?v=1229-7"></script>
+<script src="programs.js?v=1229-8"></script>
+<script src="timetable-image.js?v=1229-8"></script>
+<script src="teacher-sheet.js?v=1229-8"></script>
+<script src="staff.js?v=1229-8"></script>
 </body>
 </html>

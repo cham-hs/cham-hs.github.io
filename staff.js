@@ -132,6 +132,8 @@
       $('tabs').append(b);
     });
     draw(0);
+    if (res.plan) nowText(res.plan.term, res.plan.count);
+    $('upload').hidden = !res.plan;
     if (mine()) table(mine(), '', function () {});
   }
 
@@ -313,6 +315,52 @@
     TimetableImage.open({ title: cur.name, sub: '선생님 시간표', days: TT.usedDays(st), periods: TT.usedPeriods(st), cells: cells, color: TT.color, file: cur.name + ' 시간표' });
   };
 
+  /* ---------- 엑셀 올리기 (관리 암호로 들어온 선생님에게만 보임) ---------- */
+  var plan = null;
+  function nowText(term, count) {
+    $('up-now').textContent = count ? '지금 등록된 시간표: ' + term + ', 선생님 ' + count + '명' : '아직 등록된 교사 시간표가 없어요. 전체교사 시간표 엑셀을 골라 주세요.';
+  }
+  function loadExcel() {
+    if (window.XLSX) return Promise.resolve();
+    return new Promise(function (ok, no) {
+      var x = document.createElement('script');
+      x.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      x.onload = ok;
+      x.onerror = function () { no(new Error('엑셀을 읽는 도구를 내려받지 못했어요. 인터넷 연결을 확인해 주세요.')); };
+      document.head.append(x);
+    });
+  }
+  $('up-file').onchange = function () {
+    var file = this.files[0];
+    plan = null;
+    $('up-save').hidden = true;
+    $('up-warn').textContent = '';
+    if (!file) return;
+    $('up-msg').textContent = '엑셀을 읽고 있어요.';
+    Promise.all([file.arrayBuffer(), loadExcel()]).then(function (v) {
+      plan = TeacherSheet.read(v[0]);
+      var n = plan.teachers.reduce(function (a, t) { return a + Object.keys(t.cells).length; }, 0);
+      $('up-msg').textContent = (plan.term || '학기 표시 없음') + ', 선생님 ' + plan.teachers.length + '명, 수업 ' + n + '개를 읽었어요.' +
+        (plan.warnings.length ? ' 아래 내용을 확인해 주세요.' : ' 시수도 모두 맞아요.');
+      plan.warnings.slice(0, 20).forEach(function (w) { $('up-warn').append(el('li', '', w)); });
+      $('up-save').hidden = false;
+    }).catch(function (e) { $('up-msg').textContent = e.message; });
+  };
+  $('up-save').onclick = function () {
+    var b = this;
+    b.disabled = true;
+    $('up-msg').textContent = '저장하고 있어요.';
+    ask({ action: 'save', term: plan.term, teachers: plan.teachers, pass: pass() }).then(function (r) {
+      if (!r.ok) throw new Error(r.message || '암호로 다시 들어와 주세요.');
+      b.hidden = true;
+      $('up-file').value = '';
+      $('up-warn').textContent = '';
+      $('up-msg').textContent = '바뀌었어요. 이제 이름을 검색하면 새 시간표가 나와요.';
+      nowText(r.term, r.count);
+      closeTable();
+    }).catch(function (e) { $('up-msg').textContent = '저장하지 못했어요. ' + e.message; })
+      .then(function () { b.disabled = false; });
+  };
   function search(text) {
     var q = plain(text).replace(/(선생님|쌤|담임)$/, '');
     if (!q) { $('found').textContent = ''; draw(now); return; }
