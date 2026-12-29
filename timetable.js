@@ -54,7 +54,7 @@
       if(!any) h+='<div class="day-item empty"><div class="cls" style="--c:#999">수업이 없습니다.</div></div>';
       return h+'</div>';
     }
-    return { week:week, day:day, usedDays:usedDays, todayName:todayName, esc:esc };
+    return { week:week, day:day, usedDays:usedDays, usedPeriods:usedPeriods, homeRoom:homeRoom, color:color, todayName:todayName, esc:esc };
   })();
 
   var $ = function (id) { return document.getElementById(id); };
@@ -139,6 +139,15 @@
   $('v-day').onclick = function () { mode = 'day'; render(); };
   $('v-week').onclick = function () { mode = 'week'; render(); };
   $('tt-other').onclick = close;
+  $('tt-image').onclick = function () {
+    var st = cur.student, cells = {};
+    Object.keys(st.cells).forEach(function (k) {
+      var c = st.cells[k], room = c.room || TT.homeRoom(st);
+      cells[k] = [{ subject: c.subject, info: [c.teacher, room === TT.homeRoom(st) ? '우리 반' : room] }];
+    });
+    TimetableImage.open({ title: st.name, sub: st.grade + '학년 ' + st.cls + '반 ' + st.num + '번', days: TT.usedDays(st),
+      periods: TT.usedPeriods(st), cells: cells, color: TT.color, file: '내 시간표' });
+  };
 
   // 기억해 둔 시간표는 바로 보여주고, 바뀐 내용이 있으면 조용히 새로 받아옴
   var saved = load();

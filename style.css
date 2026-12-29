@@ -70,6 +70,7 @@ h2 { font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: -.01e
 .tt-head h2 { font-size: 22px; font-weight: 800; }
 .tt-head small { font-size: 15px; font-weight: 600; color: var(--sub); }
 .tt-foot { margin-top: 12px; font-size: 14px; color: var(--sub); }
+.tt-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .tt-foot button { min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
 .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #e4e8f5; }
 .seg button { min-height: 38px; padding: 6px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--sub); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
