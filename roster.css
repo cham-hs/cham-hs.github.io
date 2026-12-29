@@ -32,6 +32,7 @@
 .sheet .r-forms button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent); }
 .r-f { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--sub); }
 .r-f input { margin-top: 6px; font-weight: 500; }
+.r-picks { margin-top: 6px; }
 .r-num { display: flex; align-items: center; justify-content: space-between; }
 .sheet .r-num input { width: 90px; margin: 0; }
 

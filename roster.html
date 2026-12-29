@@ -7,10 +7,10 @@
 <!-- 학생 이름이 밖으로 나가지 않도록, 이 페이지에서는 어디로도 자료를 보낼 수 없게 막아 둠 -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
 <title>명렬표 도우미 - 충암고 도우미</title>
-<link rel="apple-touch-icon" href="icon.png?v=1229-9">
-<link rel="icon" href="icon.png?v=1229-9">
-<link rel="stylesheet" href="style.css?v=1229-9">
-<link rel="stylesheet" href="roster.css?v=1229-9">
+<link rel="apple-touch-icon" href="icon.png?v=1229-10">
+<link rel="icon" href="icon.png?v=1229-10">
+<link rel="stylesheet" href="style.css?v=1229-10">
+<link rel="stylesheet" href="roster.css?v=1229-10">
 </head>
 <body>
 <div class="page">
@@ -49,6 +49,11 @@
           <div class="r-forms" id="forms" role="group" aria-label="양식"></div>
           <label class="r-f">제목<input type="text" id="title" placeholder="예: 수학여행 동의서 제출" autocomplete="off"></label>
           <div data-for="check"><label class="r-f">칸 이름 (쉼표로 나누기)<input type="text" id="cols" autocomplete="off"></label></div>
+          <div data-for="done">
+            <div class="r-f">넣을 체크 (여러 개를 골라도 돼요)</div>
+            <div class="r-chips r-picks" id="picks" role="group" aria-label="넣을 체크"></div>
+            <label class="keep"><input type="checkbox" id="only"> 안 낸 학생만</label>
+          </div>
           <div data-for="date">
             <label class="r-f">달<input type="month" id="month"></label>
             <label class="r-f">뺄 날 (쉼표로 나누기)<input type="text" id="off" placeholder="예: 3, 25" autocomplete="off"></label>
@@ -72,13 +77,13 @@
           <p class="hint">낸 학생을 누르세요. 다시 누르면 풀려요.</p>
           <div class="r-grid" id="grid"></div>
           <div class="r-left"><b>안 낸 학생</b><p id="b-left"></p></div>
-          <div class="r-row"><button type="button" class="r-main" id="copy">안 낸 학생 복사</button><button type="button" id="copyno">번호만 복사</button><button type="button" id="clear">모두 풀기</button><button type="button" id="drop">이 체크 지우기</button></div>
+          <div class="r-row"><button type="button" class="r-main" id="paper">명렬표로 인쇄</button><button type="button" id="copy">안 낸 학생 복사</button><button type="button" id="copyno">번호만 복사</button><button type="button" id="clear">모두 풀기</button><button type="button" id="drop">이 체크 지우기</button></div>
           <p class="hint" id="b-msg" aria-live="polite"></p>
         </section>
       </div>
     </div>
   </main>
 </div>
-<script src="roster.js?v=1229-9"></script>
+<script src="roster.js?v=1229-10"></script>
 </body>
 </html>

@@ -10,9 +10,10 @@
     { id: 'check', name: '체크', desc: '회수, 준비물 확인' },
     { id: 'date', name: '날짜', desc: '한 달 조회, 점검' },
     { id: 'sign', name: '서명', desc: '배부, 이수 확인' },
-    { id: 'memo', name: '메모', desc: '상담, 관찰 기록' }
+    { id: 'memo', name: '메모', desc: '상담, 관찰 기록' },
+    { id: 'done', name: '체크 결과', desc: '화면에서 체크한 내용' }
   ];
-  var rows = [], cls = '', form = 'basic', lists = [], cur = 0, tab = 'print';
+  var rows = [], cls = '', form = 'basic', lists = [], cur = 0, tab = 'print', picks = [];
 
   function el(tag, c, text) {
     var e = document.createElement(tag);
@@ -183,6 +184,7 @@
       }
       return out.concat({ t: '비고', w: 2 });
     }
+    if (form === 'done') return picks.map(function (L) { return { t: L.name, w: 1, list: L }; }).concat({ t: '비고', w: 1.4 });
     if (form === 'sign') return [{ t: '서명', w: 2 }, { t: '비고', w: 1.6 }];
     if (form === 'memo') { var k = names($('memos').value); return (k.length ? k : ['내용']).map(function (n) { return { t: n, w: k.length > 1 && /^(날짜|일시|시간|확인|점수)$/.test(n) ? .3 : 1 }; }); }
     return [{ t: '비고', w: 1 }];
@@ -190,25 +192,34 @@
 
   // 화면과 엑셀이 함께 쓰는 표: 칸 이름, 너비(mm), 줄
   function table(k) {
-    var list = group(k), more = extras(), wide = more.length > 12, W = wide ? 271 : 182, i;
+    var all = group(k), list = all, more = extras(), wide = more.length > 12, W = wide ? 271 : 182, i;
+    // 체크 결과에서 '안 낸 학생만'을 고르면 고른 것 중 하나라도 안 낸 학생만 남김
+    if (form === 'done' && $('only').checked) list = all.filter(function (s) { return picks.some(function (L) { return !L.done[sid(s)]; }); });
     var base = [], body = list.map(function () { return []; });
     [['학년', 'g'], ['반', 'c'], ['번호', 'n'], ['성명', 'name']].forEach(function (b, j) {
-      if (j < 2 && !list.some(function (s) { return s[b[1]]; })) return;
+      if (j < 2 && !all.some(function (s) { return s[b[1]]; })) return;
       base.push({ t: b[0], w: form === 'basic' ? FORM[j] : [10, 9, 11, 23][j], n: j === 3 });
       list.forEach(function (s, r) { body[r].push(j === 3 ? mask(s.name) : s[b[1]]); });
     });
     var used = base.reduce(function (a, b) { return a + b.w; }, 0);
     if (form === 'basic') {
-      var all = used + FORM[4];
-      base.forEach(function (b) { b.w = b.w / all * W; });
-      more[0].w = FORM[4] / all * W;
+      var sumw = used + FORM[4];
+      base.forEach(function (b) { b.w = b.w / sumw * W; });
+      more[0].w = FORM[4] / sumw * W;
     } else {
       var sum = more.reduce(function (a, b) { return a + b.w; }, 0);
       more.forEach(function (b) { b.w = b.w / sum * (W - used); });
     }
     for (i = Math.min(20, Math.max(0, Number($('extra').value) || 0)); i--;) body.push(base.map(function () { return ''; }));
-    body.forEach(function (r) { more.forEach(function () { r.push(''); }); });
-    return { cols: base.concat(more), rows: body, wide: wide, small: more.length > 7, title: clean($('title').value), who: label(k) === '명단' ? '' : label(k), n: list.length };
+    body.forEach(function (r, i) { more.forEach(function (m) { r.push(m.list && list[i] && m.list.done[sid(list[i])] ? '○' : ''); }); });
+    var title = clean($('title').value);
+    if (form === 'done') {
+      body.push(base.map(function (b) { return b.n ? '낸 학생' : ''; }).concat(more.map(function (m) {
+        return m.list ? all.filter(function (s) { return m.list.done[sid(s)]; }).length + '/' + all.length : '';
+      })));
+      title = title || (picks.length === 1 ? picks[0].name + ' ' : '') + '제출 확인';
+    }
+    return { cols: base.concat(more), rows: body, wide: wide, small: more.length > 7, title: title, who: label(k) === '명단' ? '' : label(k), n: list.length };
   }
 
   function sheets(t) {
@@ -249,7 +260,20 @@
 
   function preview() {
     $('forms').textContent = '';
+    picks = picks.filter(function (L) { return lists.indexOf(L) >= 0; });
+    if (!picks.length && lists.length) picks = [lists[cur] || lists[0]];
+    if (form === 'done' && !lists.length) form = 'basic';
+    $('picks').textContent = '';
+    lists.forEach(function (L) {
+      var on = picks.indexOf(L) >= 0;
+      $('picks').append(button(L.name, on, function () {
+        if (on && picks.length === 1) return;
+        picks = lists.filter(function (x) { return x === L ? !on : picks.indexOf(x) >= 0; });
+        preview();
+      }));
+    });
     FORMS.forEach(function (f) {
+      if (f.id === 'done' && !lists.length) return;
       var b = button(f.name, f.id === form, function () { form = f.id; preview(); });
       b.append(el('small', '', f.desc));
       $('forms').append(b);
@@ -277,7 +301,7 @@
   }
   window.addEventListener('resize', fit);
   ['title', 'cols', 'month', 'off', 'memos', 'extra'].forEach(function (id) { $(id).oninput = preview; });
-  $('mask').onchange = preview;
+  $('mask').onchange = $('only').onchange = preview;
   $('go').onclick = function () { window.print(); };
 
   /* ---------- 엑셀 ---------- */
@@ -386,6 +410,12 @@
     (navigator.clipboard ? navigator.clipboard.writeText(t).catch(old) : new Promise(function (r) { old(); r(); }))
       .then(function () { $('b-msg').textContent = '복사했어요. 톡방에 붙여넣으세요.'; }, function () { $('b-msg').textContent = '복사하지 못했어요. 위 글을 길게 눌러 복사해 주세요.'; });
   }
+  $('paper').onclick = function () {
+    form = 'done'; picks = [lists[cur]]; tab = 'print';
+    $('title').value = '';
+    show();
+    $('opts').scrollIntoView({ block: 'start' });
+  };
   $('copy').onclick = function () { copy(true); };
   $('copyno').onclick = function () { copy(false); };
   $('clear').onclick = function () {
