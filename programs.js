@@ -8,6 +8,10 @@ const SHEET_LINK = 'https://docs.google.com/spreadsheets/d/1beymBNzhsG57uj71NBuq
 // 누구나 볼 수 있는 파일입니다. 비밀번호, 인증키, 학생 정보는 절대 적지 마세요.
 
 const TIMETABLE_URL = 'https://script.google.com/a/macros/cham.sen.hs.kr/s/AKfycbzB0QNhmjdtSzfQo8WS9qfkTPyvGWJeFjxAqhB2INNzNj8R2El9e30veUz2VT-pzJ3A/exec';
+// 교직원 자리와 시간표(staff.html)가 자료를 받아오는 주소. 암호 접속용으로 따로 만든 배포의 /exec 주소입니다.
+const STAFF_URL = '';
+// 위 주소가 있으면, 목록에 적힌 자리 찾기(구글 로그인) 링크를 암호로 여는 staff.html 로 바꿔 줍니다.
+const SEAT_ID = 'AKfycbzGB-TM-vP6kKsW0VhZrWXtzT4tIoOIht1kyiyL9UO2JkCTgdMTV-6Mz_iGLR8stYc';
 const EXAM_URL = 'https://script.google.com/a/macros/cham.sen.hs.kr/s/AKfycbw4kHC-YucujjdSBSvbSS8YgerUOl_ol438Lrsbbdz70fgS1WJrZ3LQ5INqUGxyWM0/exec';
 
 // 출결도우미: 학생 정보가 없는 원본 시트의 주소를 쓰고, 끝은 edit이 아니라 copy로 적습니다.

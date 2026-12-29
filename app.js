@@ -1,5 +1,12 @@
 // 화면을 그리는 코드입니다. 프로그램 추가·수정은 구글 시트에서 하세요.
 (function () {
+  // 구글 로그인 화면이 안드로이드에서 자주 막혀서, 사이트 안에서 되는 것은 사이트 주소로 바꿈
+  function direct(url) {
+    var id = TIMETABLE_URL.split('/s/')[1].split('/')[0];
+    if (url.indexOf(id) >= 0 && url.indexOf('page=admin') < 0) return 'index.html';
+    if (STAFF_URL && url.indexOf(SEAT_ID) >= 0) return 'staff.html';
+    return url;
+  }
   function fill(ul, items) {
     ul.textContent = '';
     items.forEach(function (p) {
@@ -15,7 +22,7 @@
       p.buttons.forEach(function (b, i) {
         var a = document.createElement('a');
         a.className = i === 0 ? 'btn main' : 'btn';
-        a.href = b.url;
+        a.href = direct(b.url);
         a.textContent = b.label;
         a.setAttribute('aria-label', p.name + ' ' + b.label);
         actions.append(a);
