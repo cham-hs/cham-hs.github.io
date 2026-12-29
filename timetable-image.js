@@ -36,7 +36,7 @@ window.TimetableImage = (function () {
   // 띄어쓰기에서 먼저 나누고, 그래도 넘치면 글자 단위로 나눔
   function wrap(c, text, width) {
     var lines = [], line = '';
-    text.replace(/·/g, '·\u0001').split(/[ \u0001]/).forEach(function (word) {
+    text.replace(/[·ㆍ・]/g, '·\u0001').split(/[ \u0001]/).forEach(function (word) {
       var next = line ? line + (/·$/.test(line) ? '' : ' ') + word : word;
       if (c.measureText(next).width <= width) { line = next; return; }
       if (line) lines.push(line);
@@ -110,7 +110,7 @@ window.TimetableImage = (function () {
       else parts.forEach(function (t) { info = info.concat(wrap(c, t, inner)); });
       // 단어가 중간에서 끊기면 글자를 조금 줄여 봄
       c.font = '700 ' + fs + 'px ' + FONT;
-      var cut = fs > small && it.subject.split(/[ ·]/).some(function (t) { return c.measureText(t).width > inner; });
+      var cut = fs > small && it.subject.split(/[ ·ㆍ・]/).some(function (t) { return c.measureText(t).width > inner; });
       if (cut) continue;
       if ((lines.length <= 3 && lines.length * fs * 1.2 + info.length * is * 1.3 <= h - pad * 1.4) || fs < 1.3 * u) break;
     }
