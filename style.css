@@ -106,6 +106,7 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;ta
 .day-item .cls .room{margin:0 0 0 auto;font-size:14px;padding:4px 10px}
 .day-item .cls .s{font-size:16px;flex-basis:100%}
 .day-item.empty{opacity:.55}
+.tt tbody th { height: 64px; }
 a.room { text-decoration: none; }
 a.room::after { content: " ›"; }
 

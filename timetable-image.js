@@ -95,7 +95,7 @@ window.TimetableImage = (function () {
   }
 
   function cell(c, it, x, y, w, h, u, phone) {
-    var col = data.color(it.subject), pad = (phone ? 1.1 : 1.3) * u, bar = .7 * u, inner = w - bar - pad * 2;
+    var col = data.color(it.base || it.subject), pad = (phone ? 1.1 : 1.3) * u, bar = .7 * u, inner = w - bar - pad * 2;
     c.save();
     round(c, x, y, w, h, 1.3 * u); c.clip();
     c.fillStyle = col[1]; c.fillRect(x, y, w, h);
@@ -105,7 +105,7 @@ window.TimetableImage = (function () {
       is = fs * .8;
       c.font = '700 ' + fs + 'px ' + FONT; lines = wrap(c, it.subject, inner);
       c.font = '500 ' + is + 'px ' + FONT; info = [];
-      var parts = (it.info || []).filter(Boolean), one = parts.join('  ');
+      var parts = (it.info || []).filter(Boolean).map(function (t) { return t.replace(/\(/, ' ('); }), one = parts.join('  ');
       if (c.measureText(one).width <= inner) info = one ? [one] : [];
       else parts.forEach(function (t) { info = info.concat(wrap(c, t, inner)); });
       // 단어가 중간에서 끊기면 글자를 조금 줄여 봄

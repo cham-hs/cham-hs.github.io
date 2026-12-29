@@ -22,9 +22,11 @@
       return st.periods.filter(function(p){ return p<=max; });
     }
     function homeRoom(st){ return st.grade+'-'+st.cls; }
+    // 배치도에서 찾을 이름: 컴퓨터실(본관) → 컴퓨터실, 꿈담미술실 → 미술실
+    function mapName(v){ return v.replace(/\(.*\)$/,'').replace(/^(공용강의실)\d$/,'$1').replace(/^꿈담(?!강연장)/,''); }
     function cellHtml(st,c){
       var col=color(c.subject);
-      var room = (c.room && c.room !== homeRoom(st)) ? '<a class="room" href="map.html?q='+encodeURIComponent(c.room)+'">'+esc(c.room)+(/^\d-\d+$/.test(c.room)?' 교실':'')+'</a>'
+      var room = c.noRoom ? '' : (c.room && c.room !== homeRoom(st)) ? '<a class="room" href="map.html?q='+encodeURIComponent(mapName(c.room))+'">'+esc(c.room)+(/^\d-\d+$/.test(c.room)?' 교실':'')+'</a>'
                         : '<span class="room home">'+esc(homeRoom(st))+' 우리 반</span>';
       return '<div class="cls" style="--c:'+col[0]+';--cb:'+col[1]+'">'+
              '<div class="s">'+esc(c.subject)+'</div>'+
@@ -93,7 +95,7 @@
 
   function render() {
     var st = cur.student, td = TT.todayName();
-    $('tt-name').innerHTML = TT.esc(st.name) + ' <small>' + TT.esc(st.grade + '학년 ' + st.cls + '반 ' + st.num + '번') + '</small>';
+    $('tt-name').innerHTML = TT.esc(st.name) + ' <small>' + TT.esc(st.classOnly ? '학급 시간표' : st.grade + '학년 ' + st.cls + '반 ' + st.num + '번') + '</small>';
     $('v-day').setAttribute('aria-pressed', mode === 'day');
     $('v-week').setAttribute('aria-pressed', mode === 'week');
     var tabs = $('tt-days');
@@ -143,9 +145,9 @@
     var st = cur.student, cells = {};
     Object.keys(st.cells).forEach(function (k) {
       var c = st.cells[k], room = c.room || TT.homeRoom(st);
-      cells[k] = [{ subject: c.subject, info: [c.teacher, room === TT.homeRoom(st) ? '우리 반' : room] }];
+      cells[k] = [{ subject: c.subject, info: [c.teacher, c.noRoom ? '' : room === TT.homeRoom(st) ? '우리 반' : room] }];
     });
-    TimetableImage.open({ title: st.name, sub: st.grade + '학년 ' + st.cls + '반 ' + st.num + '번', days: TT.usedDays(st),
+    TimetableImage.open({ title: st.name, sub: st.classOnly ? '학급 시간표' : st.grade + '학년 ' + st.cls + '반 ' + st.num + '번', days: TT.usedDays(st),
       periods: TT.usedPeriods(st), cells: cells, color: TT.color, file: '내 시간표' });
   };
 
