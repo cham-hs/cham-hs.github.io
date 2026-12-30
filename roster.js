@@ -93,9 +93,10 @@
     return list.map(function (s) { return (full ? [s.g, s.c, s.n, s.name] : [s.n, s.name]).join('\t'); }).join('\n');
   }
   function key(s) { return (s.g || '') + '-' + (s.c || ''); }
-  function label(k) { var p = k.split('-'); return (p[0] ? p[0] + '학년 ' : '') + (p[1] ? p[1] + '반' : '') || '명단'; }
+  // cls 는 '학년-반' 하나이거나, '+'(여러 반을 한 표에 모음), '*'(반별로 나눠 인쇄)
+  function label(k) { if (k === '+') return classes().length + '개 반'; var p = k.split('-'); return (p[0] ? p[0] + '학년 ' : '') + (p[1] ? p[1] + '반' : '') || '명단'; }
   function classes() { var a = []; rows.forEach(function (s) { if (a.indexOf(key(s)) < 0) a.push(key(s)); }); return a; }
-  function group(k) { return rows.filter(function (s) { return key(s) === k; }); }
+  function group(k) { return k === '+' ? rows : rows.filter(function (s) { return key(s) === k; }); }
 
   $('file').onchange = function () {
     var f = this.files[0], me = this;
@@ -115,7 +116,9 @@
     if (!list.length) { $('msg').textContent = '이름을 찾지 못했어요. 번호와 이름을 한 줄에 한 명씩 넣어 주세요.'; return; }
     rows = list;
     var all = classes();
-    if (all.indexOf(cls) < 0) cls = all[0];
+    // 반마다 몇 명씩이면 선택과목 명단으로 보고 처음부터 한 표에 모음
+    if (all.length < 2) cls = all[0];
+    else if (all.indexOf(cls) < 0 && cls !== '+' && cls !== '*') cls = rows.length / all.length < 15 ? '+' : all[0];
     save();
     show();
   }
@@ -155,8 +158,8 @@
     $('who').textContent = all.length > 1 ? all.length + '개 반, ' + rows.length + '명' : label(all[0]) + ' ' + rows.length + '명';
     $('kept').textContent = $('keep').checked ? '이 기기에 저장돼 있어요.' : '창을 닫으면 명단이 지워져요.';
     $('classes').textContent = '';
-    if (all.length > 1) all.concat(tab === 'print' ? ['*'] : []).forEach(function (k) {
-      $('classes').append(button(k === '*' ? '모든 반 한 번에' : label(k), k === cls, function () { cls = k; save(); show(); }));
+    if (all.length > 1) ['+'].concat(tab === 'print' ? ['*'] : [], all).forEach(function (k) {
+      $('classes').append(button(k === '+' ? '한 표에 모으기' : k === '*' ? '반별로 나누기' : label(k), k === cls, function () { cls = k; save(); show(); }));
     });
     $('print').hidden = tab !== 'print'; $('check').hidden = tab !== 'check';
     $('t-print').setAttribute('aria-pressed', tab === 'print');
@@ -164,7 +167,7 @@
     if (tab === 'print') preview(); else board();
   }
   $('t-print').onclick = function () { tab = 'print'; show(); };
-  $('t-check').onclick = function () { tab = 'check'; if (cls === '*') cls = classes()[0]; show(); };
+  $('t-check').onclick = function () { tab = 'check'; if (cls === '*') cls = '+'; show(); };
 
   /* ---------- 인쇄용 명렬표 ---------- */
   function names(v) { return v.split(',').map(clean).filter(Boolean); }
@@ -349,7 +352,7 @@
         var scale = form === 'basic' ? 64.4 / (t.wide ? 271 : 182) : .55;
         fill(book.addWorksheet(label(k), page(t.wide, t.rows.length)), t.cols.map(function (c) { return c.t; }), t.rows, t.cols.map(function (c) { return Math.max(3.6, c.w * scale); }), t.title);
       });
-      return send(book, (t.title || '명렬표') + (cls === '*' || !t.who ? '' : ' ' + t.who));
+      return send(book, (t.title || '명렬표') + (cls === '*' || cls === '+' || !t.who ? '' : ' ' + t.who));
     });
   };
   $('blank').onclick = function () {
@@ -362,6 +365,11 @@
   };
 
   /* ---------- 화면에서 체크 ---------- */
+  // 여러 반을 모아 볼 때는 번호 앞에 반도 붙임
+  function who(s) {
+    var many = cls === '+' && rows.some(function (x) { return x.g !== rows[0].g; });
+    return (cls === '+' ? (many && s.g ? s.g + '학년 ' : '') + (s.c ? s.c + '반 ' : '') : '') + s.n + '번';
+  }
   function sid(s) { return key(s) + '-' + s.n + '-' + s.name; }
   function board() {
     var box = $('lists'), L = lists[cur];
@@ -372,7 +380,7 @@
     var list = group(cls), left = list.filter(function (s) { return !L.done[sid(s)]; });
     $('b-name').textContent = L.name;
     $('b-count').textContent = list.length + '명 중 ' + (list.length - left.length) + '명 냈어요';
-    $('b-left').textContent = left.length ? left.map(function (s) { return s.n + '번 ' + s.name; }).join(', ') : '모두 냈어요.';
+    $('b-left').textContent = left.length ? left.map(function (s) { return who(s) + ' ' + s.name; }).join(', ') : '모두 냈어요.';
     $('copy').disabled = $('copyno').disabled = !left.length;
     $('b-msg').textContent = '';
     var g = $('grid'), focus = document.activeElement && document.activeElement.parentNode === g ? Array.prototype.indexOf.call(g.children, document.activeElement) : -1;
@@ -382,7 +390,7 @@
         if (L.done[sid(s)]) delete L.done[sid(s)]; else L.done[sid(s)] = 1;
         save(); board();
       });
-      b.append(el('small', '', s.n + '번'), s.name);
+      b.append(el('small', '', who(s)), s.name);
       g.append(b);
     });
     if (focus >= 0 && g.children[focus]) g.children[focus].focus({ preventScroll: true });
@@ -399,7 +407,7 @@
   };
   function copy(withName) {
     var L = lists[cur], left = group(cls).filter(function (s) { return !L.done[sid(s)]; });
-    var t = '[' + L.name + '] 미제출 ' + left.length + '명\n' + left.map(function (s) { return s.n + '번' + (withName ? ' ' + s.name : ''); }).join(', ');
+    var t = '[' + L.name + '] 미제출 ' + left.length + '명\n' + left.map(function (s) { return who(s) + (withName ? ' ' + s.name : ''); }).join(', ');
     function old() {
       var a = el('textarea');
       a.value = t; document.body.append(a); a.select();
@@ -419,7 +427,7 @@
   $('copy').onclick = function () { copy(true); };
   $('copyno').onclick = function () { copy(false); };
   $('clear').onclick = function () {
-    if (!confirm('이 반의 체크를 모두 풀까요?')) return;
+    if (!confirm('지금 보이는 학생의 체크를 모두 풀까요?')) return;
     group(cls).forEach(function (s) { delete lists[cur].done[sid(s)]; });
     save(); board();
   };
