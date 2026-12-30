@@ -98,65 +98,186 @@
   function classes() { var a = []; rows.forEach(function (s) { if (a.indexOf(key(s)) < 0) a.push(key(s)); }); return a; }
   function group(k) { return k === '+' ? rows : rows.filter(function (s) { return key(s) === k; }); }
 
+  /* ---------- 명단 여러 개 ---------- */
+  // sets 의 한 칸: { name, rows, cls, lists, cur }. 지금 쓰는 명단(at)은 위의 변수에 풀어 두고 save 에서 되담음
+  var sets = [], at = -1, editing = -1, stored = true;
+  function open(i) {
+    var d = sets[i];
+    at = i; rows = d.rows; cls = d.cls; lists = d.lists; cur = d.cur; picks = [];
+    if (tab === 'check' && cls === '*') cls = '+';
+  }
+  // 겹치는 이름이면 뒤에 번호를 붙임
+  function unique(name, except) {
+    var n = name, k = 2;
+    while (sets.some(function (d, i) { return i !== except && d.name === n; })) n = name + ' (' + k++ + ')';
+    return n;
+  }
+  function make(name, list) {
+    rows = list;
+    var all = classes();
+    // 반마다 몇 명씩이면 선택과목 명단으로 보고 처음부터 한 표에 모음
+    return { name: unique(clean(name) || (all.length > 1 ? all.length + '개 반' : label(all[0])), -1), rows: list, cls: all.length < 2 ? all[0] : list.length / all.length < 15 ? '+' : all[0], lists: [], cur: 0 };
+  }
+
   $('file').onchange = function () {
-    var f = this.files[0], me = this;
-    if (!f) return;
+    var files = Array.prototype.slice.call(this.files), me = this;
+    if (!files.length) return;
     $('msg').textContent = '';
-    Promise.all([f.arrayBuffer(), script(XLSX_JS, 'XLSX')]).then(function (v) {
-      var book = XLSX.read(new Uint8Array(v[0]), { type: 'array' }), all = [];
-      book.SheetNames.forEach(function (n) { all = all.concat(read(XLSX.utils.sheet_to_json(book.Sheets[n], { header: 1, raw: false, defval: '' }))); });
-      if (!all.length) throw new Error('이름이 적힌 줄을 찾지 못했어요. 성명 칸에 이름을 채웠는지 확인해 주세요.');
-      $('text').value = toText(all);
-      apply();
+    Promise.all([script(XLSX_JS, 'XLSX')].concat(files.map(function (f) { return f.arrayBuffer(); }))).then(function (v) {
+      var found = [];
+      files.forEach(function (f, i) {
+        var book = XLSX.read(new Uint8Array(v[i + 1]), { type: 'array' }), base = f.name.replace(/\.[^.]*$/, '').replace(/_/g, ' ');
+        if (/양식/.test(base)) base = '';
+        var parts = book.SheetNames.map(function (n) { return { name: n, rows: read(XLSX.utils.sheet_to_json(book.Sheets[n], { header: 1, raw: false, defval: '' })) }; }).filter(function (p) { return p.rows.length; });
+        if (!parts.length) throw new Error((files.length > 1 ? f.name + ': ' : '') + '이름이 적힌 줄을 찾지 못했어요. 성명 칸에 이름을 채웠는지 확인해 주세요.');
+        if (editing < 0 && parts.length > 1 && confirm(f.name + '에 명단이 든 시트가 ' + parts.length + '개 있어요.\n시트마다 따로 저장할까요? 취소를 누르면 하나로 합쳐요.')) found = found.concat(parts);
+        else found.push({ name: base, rows: parts.reduce(function (a, p) { return a.concat(p.rows); }, []) });
+      });
+      if (found.length === 1) {
+        $('text').value = toText(found[0].rows);
+        if (!clean($('name').value)) $('name').value = found[0].name;
+        return apply();
+      }
+      var first = sets.length;
+      found.forEach(function (p) { sets.push(make(p.name, p.rows)); });
+      open(first);
+      save(); show();
     }).catch(function (e) { $('msg').textContent = e.message; }).then(function () { me.value = ''; });
   };
 
   function apply() {
-    var list = fromText($('text').value);
+    var list = fromText($('text').value), name = clean($('name').value);
     if (!list.length) { $('msg').textContent = '이름을 찾지 못했어요. 번호와 이름을 한 줄에 한 명씩 넣어 주세요.'; return; }
-    rows = list;
-    var all = classes();
-    // 반마다 몇 명씩이면 선택과목 명단으로 보고 처음부터 한 표에 모음
-    if (all.length < 2) cls = all[0];
-    else if (all.indexOf(cls) < 0 && cls !== '+' && cls !== '*') cls = rows.length / all.length < 15 ? '+' : all[0];
+    if (editing < 0) {
+      sets.push(make(name, list));
+      open(sets.length - 1);
+    } else {
+      // 고칠 때는 체크 기록을 그대로 두고 명단만 바꿈
+      var old = sets[editing], fresh = make(name || old.name, list);
+      old.name = unique(name || old.name, editing);
+      old.rows = list;
+      if (!(classes().length > 1 && (old.cls === '+' || old.cls === '*')) && classes().indexOf(old.cls) < 0) old.cls = fresh.cls;
+      open(editing);
+    }
     save();
     show();
   }
-  $('use').onclick = apply;
-  $('cancel').onclick = show;
-  $('edit').onclick = function () {
-    $('text').value = toText(rows);
+  function input(i) {
+    editing = i;
+    $('in-title').textContent = i < 0 ? '명단 넣기' : '명단 고치기';
+    $('name').value = i < 0 ? '' : sets[i].name;
+    $('text').value = i < 0 ? '' : toText(sets[i].rows);
+    $('file').multiple = i < 0;
+    $('in-load').hidden = i >= 0;
     $('msg').textContent = '';
-    $('input').hidden = false; $('cancel').hidden = false; $('work').hidden = true;
-  };
+    $('input').hidden = false; $('cancel').hidden = !sets.length; $('work').hidden = true;
+  }
+  $('use').onclick = apply;
+  $('cancel').onclick = function () { open(at); show(); };
+  $('edit').onclick = function () { input(at); };
   $('wipe').onclick = function () {
-    if (!confirm('명단과 체크 기록을 이 기기에서 지울까요?')) return;
-    try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {}
-    location.reload();
+    if (!confirm("'" + sets[at].name + "' 명단과 체크 기록을 이 기기에서 지울까요?")) return;
+    sets.splice(at, 1);
+    if (!sets.length) {
+      try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {}
+      at = -1;
+      return input(-1);
+    }
+    open(Math.max(0, at - 1));
+    save(); show();
   };
 
   // 기억하기를 켜지 않으면 이 창을 닫을 때 지워짐
   function save() {
-    var keep = $('keep').checked, v = JSON.stringify({ rows: rows, cls: cls, lists: lists, cur: cur });
+    if (at >= 0) { sets[at].cls = cls; sets[at].cur = cur; }
+    if (!sets.length) return;
+    var keep = $('keep').checked;
     try {
+      (keep ? localStorage : sessionStorage).setItem(KEY, JSON.stringify({ sets: sets, at: at }));
       (keep ? sessionStorage : localStorage).removeItem(KEY);
-      (keep ? localStorage : sessionStorage).setItem(KEY, v);
-    } catch (e) {}
+      stored = true;
+    } catch (e) { stored = false; }
   }
   function load() {
     try {
       var kept = localStorage.getItem(KEY), d = JSON.parse(kept || sessionStorage.getItem(KEY));
       $('keep').checked = !!kept;
-      if (d && d.rows && d.rows.length) { rows = d.rows; cls = d.cls; lists = d.lists || []; cur = d.cur || 0; return true; }
+      // 명단을 하나만 저장하던 때의 기록
+      if (d && d.rows && d.rows.length) d = { sets: [{ rows: d.rows, cls: d.cls, lists: d.lists || [], cur: d.cur || 0 }], at: 0 };
+      d = tidy(d);
+      if (d.length) { sets = d; open(Math.min(sets.length - 1, Math.max(0, tidy.at))); return true; }
     } catch (e) {}
     return false;
   }
+  // 저장된 것이나 가져온 파일에서 쓸 수 있는 명단만 골라냄
+  function tidy(d) {
+    tidy.at = Number(d && d.at) || 0;
+    return (d && Array.isArray(d.sets) ? d.sets : []).map(function (x) {
+      var r = (Array.isArray(x.rows) ? x.rows : []).filter(function (s) { return s && s.name; }).map(function (s) { return { g: String(s.g || ''), c: String(s.c || ''), n: String(s.n || ''), name: String(s.name) }; });
+      if (!r.length) return null;
+      var m = make(x.name || '', r), all = classes();
+      m.name = clean(x.name) || (all.length > 1 ? all.length + '개 반' : label(all[0]));
+      if (all.indexOf(x.cls) >= 0 || (all.length > 1 && (x.cls === '+' || x.cls === '*'))) m.cls = x.cls;
+      m.lists = (Array.isArray(x.lists) ? x.lists : []).filter(function (l) { return l && l.name; }).map(function (l) { return { name: String(l.name), done: l.done && typeof l.done === 'object' ? l.done : {} }; });
+      m.cur = Math.min(Math.max(0, m.lists.length - 1), Math.max(0, Number(x.cur) || 0));
+      return m;
+    }).filter(Boolean);
+  }
+  $('keep').onchange = function () {
+    if (!this.checked && sets.length && !confirm('기억하기를 끄면 저장된 명단 ' + sets.length + '개와 체크 기록이 창을 닫을 때 모두 지워져요. 끌까요?')) { this.checked = true; return; }
+    save();
+  };
+  // 다른 창에서 바꾼 내용을 이 창이 덮어쓰지 않도록 다시 읽음
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KEY || !e.newValue || !$('keep').checked || !$('input').hidden) return;
+    var name = at >= 0 ? sets[at].name : '';
+    if (!load()) return;
+    sets.some(function (d, i) { if (d.name === name) { open(i); return true; } return false; });
+    show();
+  });
+
+  /* 다른 기기로 옮기기 */
+  $('export').onclick = function () {
+    if (!confirm('저장 파일에는 학생 이름이 들어 있어요. 다른 사람에게 보내지 말고, 옮긴 뒤에는 지워 주세요.')) return;
+    var d = new Date(), a = el('a'), u = URL.createObjectURL(new Blob([JSON.stringify({ kind: 'cham-roster', sets: sets, at: at })], { type: 'application/json' }));
+    a.href = u;
+    a.download = '명렬표_저장_' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '.json';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+  };
+  $('load').onchange = function () {
+    var f = this.files[0], me = this;
+    if (!f) return;
+    f.text().then(function (t) {
+      var d;
+      try { d = JSON.parse(t); } catch (e) {}
+      var got = d && d.kind === 'cham-roster' ? tidy(d) : [];
+      if (!got.length) throw new Error('명렬표 도우미에서 저장한 파일이 아니에요.');
+      var same = got.filter(function (g) { return sets.some(function (s) { return s.name === g.name; }); });
+      var swap = same.length && confirm('이름이 같은 명단이 ' + same.length + '개 있어요. 가져온 것으로 바꿀까요?\n취소를 누르면 따로 추가해요.');
+      var to = -1;
+      got.forEach(function (g) {
+        var i = -1;
+        sets.forEach(function (s, k) { if (s.name === g.name) i = k; });
+        if (i >= 0 && swap) sets[i] = g;
+        else { g.name = unique(g.name, -1); i = sets.push(g) - 1; }
+        if (to < 0) to = i;
+      });
+      open(to);
+      save(); show();
+    }).catch(function (e) { $('msg').textContent = e.message; }).then(function () { me.value = ''; });
+  };
 
   function show() {
     $('input').hidden = true; $('work').hidden = false;
     var all = classes();
     $('who').textContent = all.length > 1 ? all.length + '개 반, ' + rows.length + '명' : label(all[0]) + ' ' + rows.length + '명';
-    $('kept').textContent = $('keep').checked ? '이 기기에 저장돼 있어요.' : '창을 닫으면 명단이 지워져요.';
+    $('kept').textContent = !stored ? '이 기기에 저장하지 못했어요. 창을 닫으면 지워져요.' : $('keep').checked ? '이 기기에 저장돼 있어요.' : '창을 닫으면 모든 명단이 지워져요. 명단 고치기에서 기억하기를 켤 수 있어요.';
+    $('sets').textContent = '';
+    sets.forEach(function (d, i) { $('sets').append(button(d.name, i === at, function () { save(); open(i); save(); show(); })); });
+    var add = button('+ 새 명단', null, function () { save(); input(-1); });
+    add.className = 'r-new';
+    $('sets').append(add);
     $('classes').textContent = '';
     if (all.length > 1) ['+'].concat(tab === 'print' ? ['*'] : [], all).forEach(function (k) {
       $('classes').append(button(k === '+' ? '한 표에 모으기' : k === '*' ? '반별로 나누기' : label(k), k === cls, function () { cls = k; save(); show(); }));
@@ -222,7 +343,7 @@
       })));
       title = title || (picks.length === 1 ? picks[0].name + ' ' : '') + '제출 확인';
     }
-    return { cols: base.concat(more), rows: body, wide: wide, small: more.length > 7, title: title, who: label(k) === '명단' ? '' : label(k), n: list.length };
+    return { cols: base.concat(more), rows: body, wide: wide, small: more.length > 7, title: title, who: k === '+' ? sets[at].name : label(k) === '명단' ? '' : label(k), n: list.length };
   }
 
   function sheets(t) {
@@ -350,9 +471,9 @@
       (cls === '*' ? classes() : [cls]).forEach(function (k) {
         t = table(k);
         var scale = form === 'basic' ? 64.4 / (t.wide ? 271 : 182) : .55;
-        fill(book.addWorksheet(label(k), page(t.wide, t.rows.length)), t.cols.map(function (c) { return c.t; }), t.rows, t.cols.map(function (c) { return Math.max(3.6, c.w * scale); }), t.title);
+        fill(book.addWorksheet((k === '+' ? sets[at].name : label(k)).replace(/[\\/:*?\[\]']/g, ' ').slice(0, 31), page(t.wide, t.rows.length)), t.cols.map(function (c) { return c.t; }), t.rows, t.cols.map(function (c) { return Math.max(3.6, c.w * scale); }), t.title);
       });
-      return send(book, (t.title || '명렬표') + (cls === '*' || cls === '+' || !t.who ? '' : ' ' + t.who));
+      return send(book, (t.title || '명렬표') + (cls === '*' || !t.who ? '' : ' ' + t.who));
     });
   };
   $('blank').onclick = function () {
@@ -375,6 +496,7 @@
     var box = $('lists'), L = lists[cur];
     box.textContent = '';
     lists.forEach(function (x, i) { box.append(button(x.name, i === cur, function () { cur = i; save(); board(); })); });
+    $('every-row').hidden = sets.length < 2;
     $('board').hidden = !L;
     if (!L) return;
     var list = group(cls), left = list.filter(function (s) { return !L.done[sid(s)]; });
@@ -383,6 +505,16 @@
     $('b-left').textContent = left.length ? left.map(function (s) { return who(s) + ' ' + s.name; }).join(', ') : '모두 냈어요.';
     $('copy').disabled = $('copyno').disabled = !left.length;
     $('b-msg').textContent = '';
+    // 같은 이름의 체크가 다른 명단에도 있으면 명단별로 몇 명 냈는지 보여 줌
+    var all = $('b-all'), twins = [];
+    all.textContent = '';
+    sets.forEach(function (d, i) { d.lists.some(function (x, k) { if (x.name !== L.name) return false; twins.push([d, i, k, x]); return true; }); });
+    if (twins.length > 1) twins.forEach(function (t) {
+      var n = t[0].rows.filter(function (s) { return t[3].done[sid(s)]; }).length;
+      var b = button(t[0].name, t[1] === at, function () { save(); open(t[1]); cur = t[2]; save(); show(); });
+      b.append(el('small', '', n + '/' + t[0].rows.length));
+      all.append(b);
+    });
     var g = $('grid'), focus = document.activeElement && document.activeElement.parentNode === g ? Array.prototype.indexOf.call(g.children, document.activeElement) : -1;
     g.textContent = '';
     list.forEach(function (s) {
@@ -399,8 +531,12 @@
     e.preventDefault();
     var n = clean($('new').value);
     if (!n) return $('new').focus();
-    lists.push({ name: n, done: {} });
-    cur = lists.length - 1;
+    var every = sets.length > 1 && $('every').checked;
+    // 같은 이름이 이미 있으면 새로 만들지 않고 그 체크를 엶
+    sets.forEach(function (d, i) {
+      if ((every || i === at) && !d.lists.some(function (x) { return x.name === n; })) d.lists.push({ name: n, done: {} });
+    });
+    lists.forEach(function (x, i) { if (x.name === n) cur = i; });
     $('new').value = '';
     $('new').blur();
     save(); board();
@@ -429,7 +565,7 @@
     var L = lists[cur], all = group(cls), left = all.filter(function (s) { return !L.done[sid(s)]; }), p = key(all[0]).split('-');
     var same = all.every(function (s) { return s.g === all[0].g; });
     try {
-      sessionStorage.setItem('cover-from', JSON.stringify({ doc: L.name, grade: same ? p[0] : '', cls: cls === '+' ? label('+') : p[1], total: String(all.length), done: String(all.length - left.length), left: left.map(who).join(', ') || '없음' }));
+      sessionStorage.setItem('cover-from', JSON.stringify({ doc: L.name, grade: same && !(cls === '+' && /학년/.test(sets[at].name)) ? p[0] : '', cls: cls === '+' ? sets[at].name : p[1], total: String(all.length), done: String(all.length - left.length), left: left.map(who).join(', ') || '없음' }));
     } catch (e) {}
     location.href = 'cover.html';
   };

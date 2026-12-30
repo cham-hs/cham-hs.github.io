@@ -7,10 +7,10 @@
 <!-- 학생 이름이 밖으로 나가지 않도록, 이 페이지에서는 어디로도 자료를 보낼 수 없게 막아 둠 -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
 <title>명렬표 도우미 - 충암고 도우미</title>
-<link rel="apple-touch-icon" href="icon.png?v=1230-2">
-<link rel="icon" href="icon.png?v=1230-2">
-<link rel="stylesheet" href="style.css?v=1230-2">
-<link rel="stylesheet" href="roster.css?v=1230-2">
+<link rel="apple-touch-icon" href="icon.png?v=1230-3">
+<link rel="icon" href="icon.png?v=1230-3">
+<link rel="stylesheet" href="style.css?v=1230-3">
+<link rel="stylesheet" href="roster.css?v=1230-3">
 </head>
 <body>
 <div class="page">
@@ -22,19 +22,25 @@
     <h1>명렬표 도우미</h1>
 
     <section class="sheet" id="input" aria-label="명단 넣기">
-      <h2>명단 넣기</h2>
+      <h2 id="in-title">명단 넣기</h2>
       <p class="hint">명렬표 양식에 이름을 채운 엑셀을 고르거나, 엑셀에서 번호와 이름을 복사해 붙여넣으세요. 이름은 이 기기에서만 쓰고 인터넷으로 보내지 않아요.</p>
       <div class="r-row">
-        <label class="r-file">엑셀 고르기<input type="file" id="file" accept=".xlsx,.xls,.csv"></label>
+        <label class="r-file">엑셀 고르기<input type="file" id="file" accept=".xlsx,.xls,.csv" multiple></label>
         <button type="button" id="blank">빈 양식 받기</button>
+        <label class="r-file" id="in-load">저장 파일 가져오기<input type="file" id="load" accept=".json,application/json"></label>
       </div>
+      <label class="r-f">명단 이름<input type="text" id="name" placeholder="예: 정보 A반" autocomplete="off" maxlength="30"></label>
       <textarea id="text" rows="8" spellcheck="false" aria-label="명단" placeholder="2	9	1	홍길동&#10;2	9	2	김철수&#10;&#10;번호와 이름만 있어도 돼요."></textarea>
       <label class="keep"><input type="checkbox" id="keep"> 이 기기에 명단 기억하기 (내 휴대폰, 내 컴퓨터만)</label>
       <p class="tt-msg" id="msg" role="alert"></p>
-      <div class="r-row"><button type="button" class="r-main" id="use">이 명단 쓰기</button><button type="button" id="cancel" hidden>취소</button></div>
+      <div class="r-row"><button type="button" class="r-main" id="use">이 명단 저장</button><button type="button" id="cancel" hidden>취소</button></div>
     </section>
 
     <div id="work" hidden>
+      <section class="sheet">
+        <div class="r-bhead"><h2>내 명단</h2><button type="button" class="r-link" id="export">파일로 저장</button></div>
+        <div class="r-chips r-sets" id="sets" role="group" aria-label="명단 고르기"></div>
+      </section>
       <section class="sheet r-who">
         <div><b id="who"></b><span id="kept"></span></div>
         <div class="r-row"><button type="button" id="edit">명단 고치기</button><button type="button" id="wipe">명단 지우기</button></div>
@@ -71,9 +77,11 @@
         <section class="sheet">
           <div class="r-chips" id="lists" role="group" aria-label="체크 목록"></div>
           <form class="r-row" id="add"><input type="text" id="new" placeholder="새 체크 이름, 예: 동의서" aria-label="새 체크 이름" autocomplete="off"><button type="submit">만들기</button></form>
+          <label class="keep" id="every-row" hidden><input type="checkbox" id="every"> 모든 명단에 함께 만들기</label>
         </section>
         <section class="sheet" id="board" hidden>
           <div class="r-bhead"><h2 id="b-name"></h2><b id="b-count" aria-live="polite"></b></div>
+          <div class="r-chips r-all" id="b-all" role="group" aria-label="명단별 현황"></div>
           <p class="hint">낸 학생을 누르세요. 다시 누르면 풀려요.</p>
           <div class="r-grid" id="grid"></div>
           <div class="r-left"><b>안 낸 학생</b><p id="b-left"></p></div>
@@ -84,6 +92,6 @@
     </div>
   </main>
 </div>
-<script src="roster.js?v=1230-2"></script>
+<script src="roster.js?v=1230-3"></script>
 </body>
 </html>

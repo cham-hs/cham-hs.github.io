@@ -22,6 +22,11 @@
 .r-chips:empty { display: none; }
 .sheet .r-chips button { color: var(--ink); }
 .sheet .r-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.sheet button.r-link { min-height: 36px; padding: 4px 2px; border: 0; background: none; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.r-sets { margin-top: 10px; }
+.sheet .r-chips button.r-new { border-style: dashed; color: var(--accent); }
+.r-all { margin-top: 12px; }
+.r-all small { margin-left: 7px; font-size: 14px; font-weight: 600; opacity: .8; }
 .r-tabs { margin: 18px 0 12px; }
 .r-tabs button { min-height: 44px; font-size: 15px; }
 .r-tabs button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -66,7 +71,7 @@
 @media print {
   html, body { background: #fff; }
   .page { max-width: none; margin: 0; padding: 0; }
-  .top, h1, #input, .r-who, .r-tabs, #opts, #check { display: none !important; }
+  .top, h1, #input, #work > .sheet, .r-tabs, #opts, #check { display: none !important; }
   .r-cols { display: block; }
   .wrap { width: auto !important; height: auto !important; margin: 0; border: 0; overflow: visible; break-after: page; }
   .wrap:last-child { break-after: auto; }
