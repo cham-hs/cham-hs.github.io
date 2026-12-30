@@ -48,8 +48,13 @@ const BUILT_IN = [
     desc: '우리 반 명단으로 체크, 날짜, 서명, 메모 명렬표를 인쇄하고 화면에서 제출을 확인합니다.',
     buttons: [{ label: '열기', url: 'roster.html' }],
   },
+  {
+    name: '문서 표지 도우미',
+    desc: '수행평가 묶음, 가정통신문 회수, 반별 구분지, 보고서, 파일·봉투 라벨 표지를 골라 바로 인쇄합니다.',
+    buttons: [{ label: '열기', url: 'cover.html' }],
+  },
 ];
-TEACHER_PROGRAMS.push(BUILT_IN[0]);
+BUILT_IN.forEach((p) => TEACHER_PROGRAMS.push(p));
 
 if (ATTENDANCE_COPY_URL) {
   TEACHER_PROGRAMS.push({

@@ -424,6 +424,15 @@
     show();
     $('opts').scrollIntoView({ block: 'start' });
   };
+  // 표지에는 인원과 번호만 넘기고 이름은 넘기지 않음
+  $('cover').onclick = function () {
+    var L = lists[cur], all = group(cls), left = all.filter(function (s) { return !L.done[sid(s)]; }), p = key(all[0]).split('-');
+    var same = all.every(function (s) { return s.g === all[0].g; });
+    try {
+      sessionStorage.setItem('cover-from', JSON.stringify({ doc: L.name, grade: same ? p[0] : '', cls: cls === '+' ? label('+') : p[1], total: String(all.length), done: String(all.length - left.length), left: left.map(who).join(', ') || '없음' }));
+    } catch (e) {}
+    location.href = 'cover.html';
+  };
   $('copy').onclick = function () { copy(true); };
   $('copyno').onclick = function () { copy(false); };
   $('clear').onclick = function () {

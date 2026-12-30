@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- 적은 내용이 밖으로 나가지 않도록 막아 둠 -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+<title>문서 표지 도우미 - 충암고 도우미</title>
+<link rel="apple-touch-icon" href="icon.png?v=1230-2">
+<link rel="icon" href="icon.png?v=1230-2">
+<link rel="stylesheet" href="style.css?v=1230-2">
+<link rel="stylesheet" href="roster.css?v=1230-2">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@6.0.1/700.css">
+<link rel="stylesheet" href="cover.css?v=1230-2">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <span class="school">충암고 도우미</span>
+    <a href="teacher.html">선생님 페이지</a>
+  </header>
+  <main>
+    <h1>문서 표지 도우미</h1>
+    <section class="sheet" id="picker">
+      <h2>표지 고르기</h2>
+      <div class="c-kinds" id="kinds" role="group" aria-label="표지 종류"></div>
+    </section>
+    <div class="r-cols">
+      <section class="sheet" id="opts" aria-label="내용 넣기">
+        <h2 id="kind"></h2>
+        <p class="hint" id="about"></p>
+        <div class="c-fields" id="fields"></div>
+        <label class="keep"><input type="checkbox" id="keep"> 이 기기에 내용 기억하기 (내 컴퓨터만)</label>
+        <div class="r-row"><button type="button" class="r-main" id="go">인쇄</button><button type="button" id="reset">내용 지우기</button></div>
+        <p class="hint" id="count" aria-live="polite"></p>
+      </section>
+      <section id="view" aria-label="미리보기"><div id="papers"></div></section>
+    </div>
+  </main>
+</div>
+<script src="cover.js?v=1230-2"></script>
+</body>
+</html>
