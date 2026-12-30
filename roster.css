@@ -67,6 +67,8 @@
 .sheet input[type=datetime-local] { width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
 .r-set2 { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 0 10px; max-width: 460px; }
 .r-modes { margin: 16px 0 0; }
+.sheet .r-modes button { border: 0; background: none; color: var(--sub); }
+.sheet .r-modes button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .r-grid button em { font-style: normal; font-size: 12px; font-weight: 600; }
 .sheet .r-grid button.late[aria-pressed="true"] { background: #b4472a; border-color: #b4472a; }
 .r-scores { margin-top: 12px; border-top: 1px solid var(--line); }
