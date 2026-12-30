@@ -358,7 +358,7 @@
   // 화면과 엑셀이 함께 쓰는 표: 칸 이름, 너비(mm), 줄
   function table(k) {
     var all = group(k), list = all, more = extras(), wide = more.length > (form === 'done' ? 7 : 12), W = wide ? 271 : 182, i;
-    // 체크 결과에서 '안 낸 학생만'을 고르면 고른 것 중 하나라도 안 낸 학생만 남김
+    // 체크 결과에서 '미제출 학생만'을 고르면 고른 것 중 하나라도 미제출 학생만 남김
     if (form === 'done' && $('only').checked) list = all.filter(function (s) { return picks.some(function (L) { return !L.done[sid(s)]; }); });
     var base = [], body = list.map(function () { return []; });
     [['학년', 'g'], ['반', 'c'], ['번호', 'n'], ['성명', 'name']].forEach(function (b, j) {
@@ -382,7 +382,7 @@
     }); });
     var title = clean($('title').value);
     if (form === 'done') {
-      body.push(base.map(function (b) { return b.n ? '낸 학생' : ''; }).concat(more.map(function (m) {
+      body.push(base.map(function (b) { return b.n ? '제출 인원' : ''; }).concat(more.map(function (m) {
         return m.list ? all.filter(function (s) { return m.list.done[sid(s)]; }).length + '/' + all.length : m.points ? '평균 ' + mean(m.points, all) : '';
       })));
       title = title || (picks.length === 1 ? picks[0].name + ' ' : '') + '제출 확인';
@@ -559,8 +559,8 @@
   function summary() {
     var L = lists[cur], list = group(cls), left = list.filter(function (s) { return !L.done[sid(s)]; });
     var slow = list.filter(function (s) { return late(L, L.done[sid(s)]); }).length, n = list.filter(function (s) { return L.score[sid(s)] != null; }).length;
-    $('b-count').textContent = list.length + '명 중 ' + (list.length - left.length) + '명 냈어요' + (slow ? ' (늦음 ' + slow + '명)' : '');
-    $('b-left').textContent = left.length ? left.map(function (s) { return who(s) + ' ' + s.name; }).join(', ') : '모두 냈어요.';
+    $('b-count').textContent = list.length + '명 중 ' + (list.length - left.length) + '명 제출' + (slow ? ' (늦음 ' + slow + '명)' : '');
+    $('b-left').textContent = left.length ? left.map(function (s) { return who(s) + ' ' + s.name; }).join(', ') : '모두 제출했어요.';
     $('copy').disabled = $('copyno').disabled = !left.length;
     $('s-sum').textContent = n ? '점수 ' + n + '/' + list.length + '명, 평균 ' + mean(L, list) + '점' : '';
     $('fill').hidden = number(L.max) == null;
@@ -575,7 +575,7 @@
       name.prepend(el('small', '', who(s)));
       function paint() {
         var d = L.done[id];
-        b.textContent = d ? (late(L, d) ? '늦음' : '냄') : '안 냄';
+        b.textContent = d ? (late(L, d) ? '늦음' : '제출') : '미제출';
         b.setAttribute('aria-pressed', !!d);
         t.value = typeof d === 'string' ? d : '';
         row.classList.toggle('late', late(L, d));
@@ -661,7 +661,7 @@
   $('fill').onclick = function () {
     var L = lists[cur], to = group(cls).filter(function (s) { return L.done[sid(s)] && L.score[sid(s)] == null; });
     if (!to.length) { $('s-msg').textContent = '채울 빈칸이 없어요.'; return; }
-    if (!confirm('냈는데 점수가 빈 학생 ' + to.length + '명에게 ' + L.max + '점을 넣을까요?')) return;
+    if (!confirm('제출했는데 점수가 빈 학생 ' + to.length + '명에게 ' + L.max + '점을 넣을까요?')) return;
     to.forEach(function (s) { L.score[sid(s)] = number(L.max); });
     save(); board();
   };

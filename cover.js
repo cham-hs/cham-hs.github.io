@@ -13,7 +13,7 @@
     two: { t: '한 장에 2개씩', v: false, check: 1 },
     doc: { t: '가정통신문 이름', v: '', ph: '수학여행 참가 동의서' }, teacher: { t: '선생님 이름', v: '', h: 1 }, dept: { t: '제출 부서', v: '', h: 1, ph: '2학년부' },
     date: { t: '날짜', v: today, h: 1 }, total: { t: '배부 인원', v: '', h: 1 }, done: { t: '회수 인원', v: '', h: 1 },
-    left: { t: '안 낸 번호', v: '', ph: '3번, 11번' }, memo: { t: '비고', v: '' },
+    left: { t: '미제출 번호', v: '', ph: '3번, 11번' }, memo: { t: '비고', v: '' },
     subject: { t: '과목', v: '', h: 1, ph: '정보' }, area: { t: '평가 영역', v: '', h: 1, ph: '코딩 테스트' }, day: { t: '평가일', v: '', h: 1 }, point: { t: '배점', v: '', h: 1, ph: '20점' },
     all: { t: '재적 인원', v: '', h: 1 }, took: { t: '응시 인원', v: '', h: 1 }, absent: { t: '미응시', v: '', ph: '11번 (병결)' },
     items: { t: '묶음 순서', v: '평가 계획 및 채점 기준표 / 1\n점수 일람표 / 1\n학생 결과물 (번호순)', area: 4, note: '한 줄에 하나씩, 부수는 / 뒤에 적어요.' },
@@ -27,7 +27,7 @@
   var KINDS = [
     { id: 'high', name: '묶음 표지 (큰)', about: '수행평가 묶음 위에 붙이는 학교 양식이에요.', f: ['year', 'term', 'head', 'grade', 'cls', 'subjects'], wide: 1 },
     { id: 'low', name: '묶음 표지 (낮은)', about: '수행평가 묶음 위에 붙이는 학교 양식이에요.', f: ['year', 'term', 'head', 'grade', 'cls', 'subjects', 'two'], wide: 1 },
-    { id: 'letter', name: '가정통신문 회수', about: '동의서나 신청서를 모아 낼 때 써요. ' + many, f: ['year', 'term', 'doc', 'grade', 'cls', 'teacher', 'dept', 'date', 'total', 'done', 'left', 'memo', 'sign', 'signs'] },
+    { id: 'letter', name: '가정통신문 회수', about: '동의서나 신청서를 모아 제출할 때 써요. ' + many, f: ['year', 'term', 'doc', 'grade', 'cls', 'teacher', 'dept', 'date', 'total', 'done', 'left', 'memo', 'sign', 'signs'] },
     { id: 'task', name: '수행평가 제출', about: '결과물을 모아 최종 제출할 때 써요. ' + many, f: ['year', 'term', 'subject', 'area', 'grade', 'cls', 'teacher', 'day', 'point', 'all', 'took', 'absent', 'items', 'sign', 'signs'] },
     { id: 'divide', name: '반별 구분지', about: '여러 반 자료 사이에 끼워요.', f: ['year', 'what', 'grade', 'cls', 'subject', 'people', 'teacher'] },
     { id: 'report', name: '보고서', about: '계획서나 운영 보고서 앞에 써요.', f: ['year', 'title', 'sub', 'date', 'by', 'sign', 'signs'] },
@@ -96,7 +96,7 @@
         var a = v('total'), b = v('done'), rest = /^\d+$/.test(a) && /^\d+$/.test(b) ? String(a - b) : '';
         var num = el('table', 'num', [el('tr', '', ['배부', '회수', '미회수'].map(function (x) { return el('th', '', x); })), el('tr', '', [a, b, rest].map(function (x) { return el('td', '', x); }))]);
         return el('div', 'paper c', signs().concat([one('yr', join([year(), v('term')])), el('h3', 'one', '가정통신문 회수 결과'), el('h4', '', v('doc')),
-          table([['학년 반', full(c), '담임', person()], ['제출 부서', v('dept'), '제출일', v('date')]]), num, table([['안 낸 번호', v('left')], ['비고', v('memo')]], 'tall'), el('div', 'sch', SCHOOL)]));
+          table([['학년 반', full(c), '담임', person()], ['제출 부서', v('dept'), '제출일', v('date')]]), num, table([['미제출 번호', v('left')], ['비고', v('memo')]], 'tall'), el('div', 'sch', SCHOOL)]));
       });
     },
     task: function (cs) {
