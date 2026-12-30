@@ -13,7 +13,7 @@
     { id: 'memo', name: '메모', desc: '상담, 관찰 기록' },
     { id: 'done', name: '체크 결과', desc: '화면에서 체크한 내용' }
   ];
-  var rows = [], cls = '', form = 'basic', lists = [], cur = 0, tab = 'print', picks = [];
+  var rows = [], cls = '', form = 'basic', lists = [], cur = 0, tab = 'print', picks = [], mode = 'tap';
 
   function el(tag, c, text) {
     var e = document.createElement(tag);
@@ -155,12 +155,35 @@
       // 고칠 때는 체크 기록을 그대로 두고 명단만 바꿈
       var old = sets[editing], fresh = make(name || old.name, list);
       old.name = unique(name || old.name, editing);
+      move(old, list);
       old.rows = list;
       if (!(classes().length > 1 && (old.cls === '+' || old.cls === '*')) && classes().indexOf(old.cls) < 0) old.cls = fresh.cls;
       open(editing);
     }
     save();
     show();
+  }
+  // 기록은 반, 번호, 이름으로 찾으므로, 명단에서 그것이 바뀐 학생의 기록을 새 자리로 옮김
+  function move(old, list) {
+    var now = {}, was = {}, pairs = [], ask = [];
+    list.forEach(function (s) { now[sid(s)] = 1; });
+    old.rows.forEach(function (s) { was[sid(s)] = 1; });
+    var gone = old.rows.filter(function (s) { return !now[sid(s)] && old.lists.some(function (l) { return l.done[sid(s)] || l.score[sid(s)] != null; }); });
+    var come = list.filter(function (s) { return !was[sid(s)]; });
+    gone.forEach(function (g) {
+      var same = come.filter(function (s) { return s.name === g.name; });
+      if (same.length === 1 && gone.filter(function (x) { return x.name === g.name; }).length === 1) return pairs.push([g, same[0]]);
+      var spot = come.filter(function (s) { return key(s) === key(g) && s.n === g.n; });
+      if (spot.length === 1) ask.push([g, spot[0]]);
+    });
+    // 번호는 같고 이름이 다르면 이름을 고친 것인지, 다른 학생인지 알 수 없어서 물어봄
+    if (ask.length && confirm(ask.map(function (p) { return p[0].n + '번 ' + p[0].name + ' → ' + p[1].name; }).join('\n') + '\n\n같은 학생의 이름을 고친 건가요? 확인을 누르면 제출 기록과 점수를 이어 써요. 다른 학생이면 취소를 누르세요.')) pairs = pairs.concat(ask);
+    old.lists.forEach(function (l) {
+      [l.done, l.score].forEach(function (m) {
+        var got = pairs.map(function (p) { var v = m[sid(p[0])]; delete m[sid(p[0])]; return v; });
+        pairs.forEach(function (p, i) { if (got[i] != null) m[sid(p[1])] = got[i]; });
+      });
+    });
   }
   function input(i) {
     editing = i;
@@ -210,6 +233,7 @@
     return false;
   }
   // 저장된 것이나 가져온 파일에서 쓸 수 있는 명단만 골라냄
+  function map(o) { return o && typeof o === 'object' ? o : {}; }
   function tidy(d) {
     tidy.at = Number(d && d.at) || 0;
     return (d && Array.isArray(d.sets) ? d.sets : []).map(function (x) {
@@ -218,7 +242,7 @@
       var m = make(x.name || '', r), all = classes();
       m.name = clean(x.name) || (all.length > 1 ? all.length + '개 반' : label(all[0]));
       if (all.indexOf(x.cls) >= 0 || (all.length > 1 && (x.cls === '+' || x.cls === '*'))) m.cls = x.cls;
-      m.lists = (Array.isArray(x.lists) ? x.lists : []).filter(function (l) { return l && l.name; }).map(function (l) { return { name: String(l.name), done: l.done && typeof l.done === 'object' ? l.done : {} }; });
+      m.lists = (Array.isArray(x.lists) ? x.lists : []).filter(function (l) { return l && l.name; }).map(function (l) { return { name: String(l.name), done: map(l.done), score: map(l.score), max: String(l.max || ''), due: String(l.due || '') }; });
       m.cur = Math.min(Math.max(0, m.lists.length - 1), Math.max(0, Number(x.cur) || 0));
       return m;
     }).filter(Boolean);
@@ -294,6 +318,16 @@
   function names(v) { return v.split(',').map(clean).filter(Boolean); }
   function mask(n) { return $('mask').checked && n.length > 1 ? n[0] + (n.length > 2 ? n.slice(1, -1).replace(/./g, '*') + n.slice(-1) : '*') : n; }
 
+  function timed(L) { return rows.some(function (s) { return typeof L.done[sid(s)] === 'string'; }); }
+  function scored(L) { return rows.some(function (s) { return L.score[sid(s)] != null; }); }
+  function mark(L, s) {
+    var d = L.done[sid(s)];
+    return !d ? '' : $('with-time').checked && timed(L) ? (when(d) || '○') + (late(L, d) ? ' 늦음' : '') : '○';
+  }
+  function mean(L, list) {
+    var a = list.map(function (s) { return L.score[sid(s)]; }).filter(function (x) { return x != null; });
+    return a.length ? String(Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length * 10) / 10) : '';
+  }
   // 이름 뒤에 붙는 칸들. w 는 칸 너비 비율
   function extras() {
     if (form === 'check') {
@@ -308,7 +342,14 @@
       }
       return out.concat({ t: '비고', w: 2 });
     }
-    if (form === 'done') return picks.map(function (L) { return { t: L.name, w: 1, list: L }; }).concat({ t: '비고', w: 1.4 });
+    if (form === 'done') {
+      var o = [];
+      picks.forEach(function (L) {
+        o.push({ t: L.name, w: $('with-time').checked && timed(L) ? 1.7 : 1, list: L });
+        if ($('with-score').checked && scored(L)) o.push({ t: (picks.length > 1 ? L.name + ' ' : '') + '점수' + (L.max ? '\n(' + L.max + ')' : ''), w: .8, points: L });
+      });
+      return o.concat({ t: '비고', w: 1.4 });
+    }
     if (form === 'sign') return [{ t: '서명', w: 2 }, { t: '비고', w: 1.6 }];
     if (form === 'memo') { var k = names($('memos').value); return (k.length ? k : ['내용']).map(function (n) { return { t: n, w: k.length > 1 && /^(날짜|일시|시간|확인|점수)$/.test(n) ? .3 : 1 }; }); }
     return [{ t: '비고', w: 1 }];
@@ -316,7 +357,7 @@
 
   // 화면과 엑셀이 함께 쓰는 표: 칸 이름, 너비(mm), 줄
   function table(k) {
-    var all = group(k), list = all, more = extras(), wide = more.length > 12, W = wide ? 271 : 182, i;
+    var all = group(k), list = all, more = extras(), wide = more.length > (form === 'done' ? 7 : 12), W = wide ? 271 : 182, i;
     // 체크 결과에서 '안 낸 학생만'을 고르면 고른 것 중 하나라도 안 낸 학생만 남김
     if (form === 'done' && $('only').checked) list = all.filter(function (s) { return picks.some(function (L) { return !L.done[sid(s)]; }); });
     var base = [], body = list.map(function () { return []; });
@@ -335,11 +376,14 @@
       more.forEach(function (b) { b.w = b.w / sum * (W - used); });
     }
     for (i = Math.min(20, Math.max(0, Number($('extra').value) || 0)); i--;) body.push(base.map(function () { return ''; }));
-    body.forEach(function (r, i) { more.forEach(function (m) { r.push(m.list && list[i] && m.list.done[sid(list[i])] ? '○' : ''); }); });
+    body.forEach(function (r, i) { more.forEach(function (m) { 
+      var p = m.points && list[i] && m.points.score[sid(list[i])];
+      r.push(m.list && list[i] ? mark(m.list, list[i]) : p != null ? String(p) : '');
+    }); });
     var title = clean($('title').value);
     if (form === 'done') {
       body.push(base.map(function (b) { return b.n ? '낸 학생' : ''; }).concat(more.map(function (m) {
-        return m.list ? all.filter(function (s) { return m.list.done[sid(s)]; }).length + '/' + all.length : '';
+        return m.list ? all.filter(function (s) { return m.list.done[sid(s)]; }).length + '/' + all.length : m.points ? '평균 ' + mean(m.points, all) : '';
       })));
       title = title || (picks.length === 1 ? picks[0].name + ' ' : '') + '제출 확인';
     }
@@ -347,7 +391,7 @@
   }
 
   function sheets(t) {
-    var room = (t.wide ? 187 : 270) - 12, hh = t.small ? 10 : 8.5, least = t.wide ? 5 : 6;
+    var room = (t.wide ? 187 : 270) - 12, hh = form === 'done' ? 12 : t.small ? 10 : 8.5, least = t.wide ? 5 : 6;
     var per = Math.floor((room - hh) / least), pages = Math.ceil(t.rows.length / per) || 1, out = [];
     per = Math.ceil(t.rows.length / pages);
     var h = Math.min(form === 'memo' || form === 'sign' ? 14 : 9, (room - hh) / per);
@@ -358,6 +402,8 @@
         var g = el('col'), x = el('th');
         g.style.width = c.w + 'mm';
         c.t.split('\n').forEach(function (v, i) { if (i) x.append(el('br')); x.append(v); });
+        // 체크 이름이 길면 머리글 칸 넓이에 맞춰 줄임
+        if (c.list || c.points) x.style.fontSize = Math.min(t.small ? 9.5 : 11, Math.sqrt(c.w * (hh - 2) * .6 / c.t.length) / .353 / 1.1) + 'pt';
         cg.append(g); tr.append(x);
       });
       tr.style.height = hh + 'mm';
@@ -368,6 +414,11 @@
         r.forEach(function (v, i) {
           var d = el('td', t.cols[i].n ? 'n' : '', v);
           if (t.cols[i].n && v.length > 5) d.style.fontSize = Math.max(6, 50 / v.length) + 'pt';
+          // 제출 시점은 칸 너비에 맞춰 한 줄로 넣음
+          if (t.cols[i].list || t.cols[i].points) {
+            d.className = 'n';
+            if (v.length > 5) d.style.fontSize = Math.min(11, Math.max(5, t.cols[i].w / v.length / .2)) + 'pt';
+          }
           l.append(d);
         });
         body.append(l);
@@ -425,7 +476,7 @@
   }
   window.addEventListener('resize', fit);
   ['title', 'cols', 'month', 'off', 'memos', 'extra'].forEach(function (id) { $(id).oninput = preview; });
-  $('mask').onchange = $('only').onchange = preview;
+  $('mask').onchange = $('only').onchange = $('with-time').onchange = $('with-score').onchange = preview;
   $('go').onclick = function () { window.print(); };
 
   /* ---------- 엑셀 ---------- */
@@ -447,7 +498,7 @@
       ws.getRow(1).height = 26;
     }
     [cols].concat(body).forEach(function (r, i) {
-      var row = ws.addRow(r.map(function (v) { return i && /^\d+$/.test(v) ? Number(v) : v; }));
+      var row = ws.addRow(r.map(function (v) { return i && /^\d+(\.\d+)?$/.test(v) ? Number(v) : v; }));
       row.height = i ? 20 : cols.some(function (c) { return c.indexOf('\n') > 0; }) ? 32 : 20;
       r.forEach(function (v, k) {
         var c = row.getCell(k + 1);
@@ -492,6 +543,69 @@
     return (cls === '+' ? (many && s.g ? s.g + '학년 ' : '') + (s.c ? s.c + '반 ' : '') : '') + s.n + '번';
   }
   function sid(s) { return key(s) + '-' + s.n + '-' + s.name; }
+  // 제출 시점은 '2026-12-30T15:06' 꼴의 이 기기 시각. 예전에 체크한 것은 시점 없이 1
+  function stamp() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
+  function when(d) { var m = typeof d === 'string' && d.match(/^\d+-(\d+)-(\d+)T(\d+:\d+)/); return m ? Number(m[1]) + '/' + Number(m[2]) + ' ' + m[3] : ''; }
+  function late(L, d) { return !!(L.due && typeof d === 'string' && d > L.due); }
+  // 방금 누른 것은 바로 풀고, 10분이 지난 기록은 물어본 뒤 풂
+  function toggle(L, s) {
+    var d = L.done[sid(s)];
+    if (!d) L.done[sid(s)] = stamp();
+    else if (typeof d !== 'string' || Math.abs(new Date() - new Date(d)) < 600000 || confirm(who(s) + ' ' + s.name + ': ' + when(d) + ' 제출 기록을 지울까요?')) delete L.done[sid(s)];
+    save();
+  }
+  function number(v) { v = clean(v).replace(',', '.'); return /^\d+(\.\d+)?$/.test(v) ? Number(v) : null; }
+
+  function summary() {
+    var L = lists[cur], list = group(cls), left = list.filter(function (s) { return !L.done[sid(s)]; });
+    var slow = list.filter(function (s) { return late(L, L.done[sid(s)]); }).length, n = list.filter(function (s) { return L.score[sid(s)] != null; }).length;
+    $('b-count').textContent = list.length + '명 중 ' + (list.length - left.length) + '명 냈어요' + (slow ? ' (늦음 ' + slow + '명)' : '');
+    $('b-left').textContent = left.length ? left.map(function (s) { return who(s) + ' ' + s.name; }).join(', ') : '모두 냈어요.';
+    $('copy').disabled = $('copyno').disabled = !left.length;
+    $('s-sum').textContent = n ? '점수 ' + n + '/' + list.length + '명, 평균 ' + mean(L, list) + '점' : '';
+    $('fill').hidden = number(L.max) == null;
+  }
+  // 점수와 시점을 한 명씩 적는 표
+  function scores() {
+    var L = lists[cur], box = $('scores');
+    box.textContent = '';
+    $('s-msg').textContent = '';
+    group(cls).forEach(function (s) {
+      var id = sid(s), row = el('div', 'r-one'), name = el('b', '', s.name), t = el('input'), p = el('input', 'pt');
+      name.prepend(el('small', '', who(s)));
+      function paint() {
+        var d = L.done[id];
+        b.textContent = d ? (late(L, d) ? '늦음' : '냄') : '안 냄';
+        b.setAttribute('aria-pressed', !!d);
+        t.value = typeof d === 'string' ? d : '';
+        row.classList.toggle('late', late(L, d));
+        summary();
+      }
+      var b = button('', false, function () { toggle(L, s); paint(); });
+      t.type = 'datetime-local';
+      t.setAttribute('aria-label', s.name + ' 제출 시점');
+      t.onchange = function () { if (t.value) L.done[id] = t.value; else if (L.done[id]) L.done[id] = 1; save(); paint(); };
+      p.type = 'text'; p.inputMode = 'decimal'; p.autocomplete = 'off'; p.placeholder = '점수'; p.enterKeyHint = 'next';
+      p.setAttribute('aria-label', s.name + ' 점수');
+      p.value = L.score[id] != null ? L.score[id] : '';
+      p.oninput = function () {
+        var v = number(p.value), max = number(L.max), bad = clean(p.value) && (v == null || (max != null && v > max));
+        if (bad || v == null) delete L.score[id]; else L.score[id] = v;
+        p.setAttribute('aria-invalid', !!bad);
+        $('s-msg').textContent = bad ? who(s) + ' ' + s.name + ': ' + (v == null ? '점수는 숫자로 적어 주세요.' : '만점 ' + max + '점보다 커서 저장하지 않았어요.') : '';
+        save(); summary();
+      };
+      p.onkeydown = function (e) {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        e.preventDefault();
+        var next = row.nextElementSibling;
+        if (next) { next = next.querySelector('.pt'); next.focus(); next.select(); } else p.blur();
+      };
+      row.append(name, b, t, p);
+      box.append(row);
+      paint();
+    });
+  }
   function board() {
     var box = $('lists'), L = lists[cur];
     box.textContent = '';
@@ -499,11 +613,13 @@
     $('every-row').hidden = sets.length < 2;
     $('board').hidden = !L;
     if (!L) return;
-    var list = group(cls), left = list.filter(function (s) { return !L.done[sid(s)]; });
+    var list = group(cls);
     $('b-name').textContent = L.name;
-    $('b-count').textContent = list.length + '명 중 ' + (list.length - left.length) + '명 냈어요';
-    $('b-left').textContent = left.length ? left.map(function (s) { return who(s) + ' ' + s.name; }).join(', ') : '모두 냈어요.';
-    $('copy').disabled = $('copyno').disabled = !left.length;
+    $('due').value = L.due; $('max').value = L.max;
+    $('tap').hidden = mode !== 'tap'; $('score').hidden = mode !== 'score';
+    $('m-tap').setAttribute('aria-pressed', mode === 'tap');
+    $('m-score').setAttribute('aria-pressed', mode === 'score');
+    summary();
     $('b-msg').textContent = '';
     // 같은 이름의 체크가 다른 명단에도 있으면 명단별로 몇 명 냈는지 보여 줌
     var all = $('b-all'), twins = [];
@@ -519,14 +635,36 @@
     g.textContent = '';
     list.forEach(function (s) {
       var b = button('', !!L.done[sid(s)], function () {
-        if (L.done[sid(s)]) delete L.done[sid(s)]; else L.done[sid(s)] = 1;
-        save(); board();
+        toggle(L, s); board();
       });
       b.append(el('small', '', who(s)), s.name);
+      var d = L.done[sid(s)], p = L.score[sid(s)], more = [when(d) + (late(L, d) ? ' 늦음' : ''), p != null ? p + '점' : ''].filter(clean).join(', ');
+      if (more) b.append(el('em', '', more));
+      if (late(L, d)) b.className = 'late';
       g.append(b);
     });
     if (focus >= 0 && g.children[focus]) g.children[focus].focus({ preventScroll: true });
+    if (mode === 'score') scores();
   }
+  $('m-tap').onclick = function () { mode = 'tap'; board(); };
+  $('m-score').onclick = function () { mode = 'score'; board(); };
+  $('due').onchange = function () { lists[cur].due = this.value; save(); board(); };
+  $('max').onchange = function () {
+    var v = number(this.value), L = lists[cur], over;
+    L.max = v ? String(v) : '';
+    // 만점은 분반마다 같으므로, 아직 비어 있는 같은 이름의 체크에도 넣음
+    if (L.max) sets.forEach(function (d) { d.lists.forEach(function (x) { if (x.name === L.name && !x.max) x.max = L.max; }); });
+    save(); board();
+    over = v ? group(cls).filter(function (s) { return L.score[sid(s)] > v; }) : [];
+    if (over.length) { mode = 'score'; board(); $('s-msg').textContent = '만점보다 큰 점수가 있어요: ' + over.map(function (s) { return who(s) + ' ' + s.name; }).join(', '); }
+  };
+  $('fill').onclick = function () {
+    var L = lists[cur], to = group(cls).filter(function (s) { return L.done[sid(s)] && L.score[sid(s)] == null; });
+    if (!to.length) { $('s-msg').textContent = '채울 빈칸이 없어요.'; return; }
+    if (!confirm('냈는데 점수가 빈 학생 ' + to.length + '명에게 ' + L.max + '점을 넣을까요?')) return;
+    to.forEach(function (s) { L.score[sid(s)] = number(L.max); });
+    save(); board();
+  };
   $('add').onsubmit = function (e) {
     e.preventDefault();
     var n = clean($('new').value);
@@ -534,7 +672,7 @@
     var every = sets.length > 1 && $('every').checked;
     // 같은 이름이 이미 있으면 새로 만들지 않고 그 체크를 엶
     sets.forEach(function (d, i) {
-      if ((every || i === at) && !d.lists.some(function (x) { return x.name === n; })) d.lists.push({ name: n, done: {} });
+      if ((every || i === at) && !d.lists.some(function (x) { return x.name === n; })) d.lists.push({ name: n, done: {}, score: {}, max: '', due: '' });
     });
     lists.forEach(function (x, i) { if (x.name === n) cur = i; });
     $('new').value = '';
@@ -572,12 +710,12 @@
   $('copy').onclick = function () { copy(true); };
   $('copyno').onclick = function () { copy(false); };
   $('clear').onclick = function () {
-    if (!confirm('지금 보이는 학생의 체크를 모두 풀까요?')) return;
+    if (!confirm('지금 보이는 학생의 제출 표시와 시점을 모두 지울까요? 점수는 그대로 남아요.')) return;
     group(cls).forEach(function (s) { delete lists[cur].done[sid(s)]; });
     save(); board();
   };
   $('drop').onclick = function () {
-    if (!confirm("'" + lists[cur].name + "' 체크를 지울까요?")) return;
+    if (!confirm("'" + lists[cur].name + "' 체크를 지울까요? 제출 기록과 점수도 함께 지워져요.")) return;
     lists.splice(cur, 1);
     cur = Math.max(0, cur - 1);
     save(); board();

@@ -7,10 +7,10 @@
 <!-- 학생 이름이 밖으로 나가지 않도록, 이 페이지에서는 어디로도 자료를 보낼 수 없게 막아 둠 -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
 <title>명렬표 도우미 - 충암고 도우미</title>
-<link rel="apple-touch-icon" href="icon.png?v=1230-3">
-<link rel="icon" href="icon.png?v=1230-3">
-<link rel="stylesheet" href="style.css?v=1230-3">
-<link rel="stylesheet" href="roster.css?v=1230-3">
+<link rel="apple-touch-icon" href="icon.png?v=1230-4">
+<link rel="icon" href="icon.png?v=1230-4">
+<link rel="stylesheet" href="style.css?v=1230-4">
+<link rel="stylesheet" href="roster.css?v=1230-4">
 </head>
 <body>
 <div class="page">
@@ -59,6 +59,8 @@
             <div class="r-f">넣을 체크 (여러 개를 골라도 돼요)</div>
             <div class="r-chips r-picks" id="picks" role="group" aria-label="넣을 체크"></div>
             <label class="keep"><input type="checkbox" id="only"> 안 낸 학생만</label>
+            <label class="keep"><input type="checkbox" id="with-time" checked> 제출 시점 넣기</label>
+            <label class="keep"><input type="checkbox" id="with-score" checked> 점수 넣기</label>
           </div>
           <div data-for="date">
             <label class="r-f">달<input type="month" id="month"></label>
@@ -82,8 +84,22 @@
         <section class="sheet" id="board" hidden>
           <div class="r-bhead"><h2 id="b-name"></h2><b id="b-count" aria-live="polite"></b></div>
           <div class="r-chips r-all" id="b-all" role="group" aria-label="명단별 현황"></div>
-          <p class="hint">낸 학생을 누르세요. 다시 누르면 풀려요.</p>
-          <div class="r-grid" id="grid"></div>
+          <div class="r-set2">
+            <label class="r-f">마감 (정하면 늦게 낸 학생 표시)<input type="datetime-local" id="due"></label>
+            <label class="r-f">만점<input type="text" id="max" inputmode="decimal" placeholder="예: 20" autocomplete="off"></label>
+          </div>
+          <div class="seg r-tabs r-modes"><button type="button" id="m-tap">제출 체크</button><button type="button" id="m-score">점수, 시점 적기</button></div>
+          <div id="tap">
+            <p class="hint">낸 학생을 누르면 지금 시각이 함께 적혀요. 다시 누르면 풀려요.</p>
+            <div class="r-grid" id="grid"></div>
+          </div>
+          <div id="score">
+            <p class="hint">점수를 적고 엔터를 누르면 다음 학생으로 넘어가요.</p>
+            <div class="r-scores" id="scores"></div>
+            <p class="tt-msg" id="s-msg" role="alert"></p>
+            <div class="r-row"><button type="button" id="fill">낸 학생의 빈칸을 만점으로</button></div>
+            <p class="r-sum" id="s-sum" aria-live="polite"></p>
+          </div>
           <div class="r-left"><b>안 낸 학생</b><p id="b-left"></p></div>
           <div class="r-row"><button type="button" class="r-main" id="paper">명렬표로 인쇄</button><button type="button" id="cover">표지 만들기</button><button type="button" id="copy">안 낸 학생 복사</button><button type="button" id="copyno">번호만 복사</button><button type="button" id="clear">모두 풀기</button><button type="button" id="drop">이 체크 지우기</button></div>
           <p class="hint" id="b-msg" aria-live="polite"></p>
@@ -92,6 +108,6 @@
     </div>
   </main>
 </div>
-<script src="roster.js?v=1230-3"></script>
+<script src="roster.js?v=1230-4"></script>
 </body>
 </html>
