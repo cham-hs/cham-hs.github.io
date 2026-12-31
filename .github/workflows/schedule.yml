@@ -1,0 +1,21 @@
+name: 학사일정 받기
+on:
+  schedule:
+    - cron: '17 20 * * *'   # 매일 새벽 5시 17분(한국)
+  workflow_dispatch:
+  push:
+    paths: ['.github/scripts/schedule.mjs', '.github/workflows/schedule.yml']
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/scripts/schedule.mjs
+      - run: |
+          git add schedule.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=schedule-bot -c user.email=schedule-bot@users.noreply.github.com commit -m "학사일정 갱신"
+          git pull --rebase && git push
