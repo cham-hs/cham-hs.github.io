@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- 학생 정보가 밖으로 나가지 않도록, 이 페이지에서는 어디로도 자료를 보낼 수 없게 막아 둠 -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+<title>자리 바꾸기 - 충암고 도우미</title>
+<link rel="apple-touch-icon" href="icon.png?v=0101-1">
+<link rel="icon" href="icon.png?v=0101-1">
+<link rel="stylesheet" href="style.css?v=0101-1">
+<link rel="stylesheet" href="roster.css?v=0101-1">
+<link rel="stylesheet" href="seats.css?v=0101-1">
+</head>
+<body>
+<div class="page">
+  <header class="top"><span class="school">충암고 도우미</span><a href="teacher.html">선생님 페이지</a></header>
+  <main>
+    <h1>자리 바꾸기</h1>
+    <section class="sheet" id="none" hidden>
+      <h2>먼저 명단이 필요해요</h2>
+      <p class="hint">명렬표 도우미에 저장한 명단을 그대로 써요. 명단을 넣고 이 화면으로 돌아오세요. 명렬표에서 기억하기를 켜지 않았다면 새 창이 아니라 같은 창에서 이어서 열어 주세요.</p>
+      <div class="r-row"><a class="btn main" href="roster.html">명렬표 도우미 열기</a></div>
+    </section>
+    <div id="work" hidden>
+      <section class="sheet" id="who">
+        <div class="r-bhead"><h2>명단</h2><a class="link" href="roster.html">명단 고치기</a></div>
+        <div class="r-chips r-sets" id="sets" role="group" aria-label="명단 고르기"></div>
+      </section>
+      <div class="seg r-tabs" id="tabs"><button type="button" value="seat">자리 배치</button><button type="button" value="team">모둠, 당번</button></div>
+      <div class="r-cols s-cols" id="t-seat">
+        <section class="sheet" id="opts">
+          <h2>교실 모양</h2>
+          <div class="c-two">
+            <label class="r-f">가로 자리 수<input type="number" id="cols" min="1" max="10" inputmode="numeric"></label>
+            <label class="r-f">붙여 앉는 수<select id="pair"><option value="1">한 명씩</option><option value="2">두 명씩</option><option value="3">세 명씩</option></select></label>
+          </div>
+          <p class="hint">쓰지 않는 자리는 배치도에서 <b>빈자리</b>를 켜고 누르세요.</p>
+          <h2 class="gap">조건</h2>
+          <label class="r-f">앞쪽 두 줄에 앉힐 학생<select id="front"></select></label>
+          <div class="r-chips s-tags" id="fronts"></div>
+          <div class="r-f">떨어뜨릴 두 학생<div class="c-two"><select id="a1" aria-label="첫 번째 학생"></select><select id="a2" aria-label="두 번째 학생"></select></div></div>
+          <div class="r-chips s-tags" id="aparts"></div>
+          <label class="keep"><input type="checkbox" id="fresh" checked> 지난번 짝과 자리는 피하기</label>
+          <p class="hint">조건은 이 화면에만 보이고 인쇄나 크게 보기에는 나오지 않아요.</p>
+        </section>
+        <section class="sheet" id="room">
+          <div class="r-row s-top"><button type="button" class="r-main" id="mix">자리 뽑기</button><button type="button" id="big">크게 보기</button><button type="button" id="print">인쇄</button></div>
+          <p class="hint" id="note" aria-live="polite"></p>
+          <div class="seg r-modes" id="tool"><button type="button" value="swap">맞바꾸기</button><button type="button" value="lock">고정</button><button type="button" value="off">빈자리</button></div>
+          <p class="hint" id="help"></p>
+          <div id="map"></div>
+          <label class="keep"><input type="checkbox" id="flip"> 선생님 쪽에서 본 모양 (교탁이 아래)</label>
+        </section>
+      </div>
+      <div id="t-team">
+        <section class="sheet" id="t-opts">
+          <div class="c-two">
+            <label class="r-f">나누는 방법<select id="by"><option value="n">모둠 수로</option><option value="k">한 모둠 인원으로</option></select></label>
+            <label class="r-f">수<input type="number" id="num" min="1" max="30" value="6" inputmode="numeric"></label>
+          </div>
+          <label class="r-f">모둠이나 당번 이름 (쉼표로 나누기, 비우면 1모둠, 2모둠)<input type="text" id="labels" placeholder="예: 교실, 복도, 칠판, 분리수거" autocomplete="off"></label>
+          <label class="keep"><input type="checkbox" id="lead"> 모둠장도 뽑기</label>
+          <div class="r-row"><button type="button" class="r-main" id="deal">모둠 뽑기</button><button type="button" id="t-big">크게 보기</button><button type="button" id="t-print">인쇄</button></div>
+          <p class="hint" id="t-note" aria-live="polite"></p>
+        </section>
+        <div id="teams"></div>
+      </div>
+    </div>
+    <div id="stage" hidden><button type="button" id="close">닫기</button><div id="show"></div></div>
+    <div id="paper"></div>
+  </main>
+</div>
+<script src="seats.js?v=0101-1"></script>
+</body>
+</html>

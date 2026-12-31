@@ -135,6 +135,7 @@
     if (res.plan) nowText(res.plan.term, res.plan.count);
     $('upload').hidden = !res.plan;
     if (mine()) table(mine(), '', function () {});
+    Free.ready({ people: people, places: places, ask: function (q) { q.pass = pass(); return ask(q).then(function (r) { if (r.needCode) { keepPass(''); lock('시간이 지나 암호를 다시 확인해야 해요.'); throw new Error(''); } return r; }); } });
   }
 
   function placeOf(p) { return places.filter(function (x) { return x.name === p.place; })[0]; }
@@ -355,6 +356,7 @@
       b.hidden = true;
       $('up-file').value = '';
       $('up-warn').textContent = '';
+      Free.reset();
       $('up-msg').textContent = '바뀌었어요. 이제 이름을 검색하면 새 시간표가 나와요.';
       nowText(r.term, r.count);
       closeTable();

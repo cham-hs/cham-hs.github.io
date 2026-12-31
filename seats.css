@@ -1,0 +1,57 @@
+/* 자리 바꾸기 */
+.c-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+@media (min-width: 861px) { .s-cols { grid-template-columns: 300px minmax(0, 1fr); } }
+.sheet select { width: 100%; min-width: 0; margin-top: 6px; padding: 11px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; font-weight: 500; }
+.sheet select:focus { outline: none; border-color: var(--accent); }
+.gap { margin-top: 24px; }
+.link { font-size: 14px; font-weight: 700; color: var(--accent); }
+.s-tags { margin-top: 8px; }
+.sheet .s-tags button { min-height: 38px; padding: 5px 11px; font-size: 14px; }
+.s-top { margin-top: 0; }
+.board { margin: 0 auto 14px; width: 46%; padding: 8px 0; border-radius: 8px; background: var(--ink); color: #fff; text-align: center; font-size: 14px; font-weight: 700; }
+.flip .board { margin: 14px auto 0; }
+.room-map { margin-top: 16px; overflow-x: auto; }
+.desks { display: grid; gap: 8px 4px; min-width: 460px; }
+.sheet .desks button { flex-direction: column; min-width: 0; min-height: 58px; padding: 4px 2px; border-radius: 9px; color: var(--ink); font-size: 16px; line-height: 1.25; position: relative; }
+.desks small { font-size: 12px; font-weight: 600; color: var(--sub); }
+.sheet .desks button.off { border-style: dashed; background: transparent; }
+.sheet .desks button.lock { background: var(--gold-soft); border-color: #e2bf3a; }
+.sheet .desks button.pick { background: var(--accent); border-color: var(--accent); color: #fff; }
+.desks .pick small { color: #fff; }
+#teams { margin-top: 10px; }
+.team-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.team { padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.team h3 { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
+.team ul { margin: 0; padding: 0; list-style: none; }
+.team li { padding: 4px 0; font-size: 16px; }
+.team small { display: inline-block; min-width: 34px; margin-right: 4px; font-size: 13px; color: var(--sub); }
+.team em { margin-left: 6px; padding: 1px 7px; border-radius: 6px; background: var(--gold); font-style: normal; font-size: 13px; font-weight: 700; }
+#stage { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; padding: 2.5vmin; background: var(--bg); overflow: auto; }
+#close { position: absolute; top: 2vmin; right: 2vmin; z-index: 1; min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+#show { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#show .board { font-size: 2.4vmin; margin-bottom: 2vmin; }
+#show .desks { flex: 1; gap: 1.4vmin .8vmin; grid-auto-rows: 1fr; min-width: 0; }
+.desk { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid var(--line); border-radius: 12px; background: var(--card); font-size: min(4.6vmin, 3vw); font-weight: 800; line-height: 1.2; }
+.desk small { font-size: .5em; }
+.desk.off { visibility: hidden; }
+#show .team-g { grid-template-columns: repeat(auto-fit, minmax(24vmin, 1fr)); margin-top: 60px; }
+#show .team h3 { font-size: 3.4vmin; } #show .team li { font-size: 3vmin; } #show .team small, #show .team em { font-size: .7em; }
+#paper { display: none; }
+@media print {
+  .page { max-width: none; padding: 0; margin: 0; }
+  .top, h1, #work, #none, #stage { display: none !important; }
+  #paper { display: block; color: #000; }
+  .sheet-a4 { width: 297mm; height: 209mm; padding: 12mm 14mm; display: flex; flex-direction: column; overflow: hidden; font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Pretendard Variable", sans-serif; }
+  .sheet-a4 h2 { margin: 0 0 6mm; font-size: 18pt; display: flex; justify-content: space-between; align-items: baseline; }
+  .sheet-a4 h2 small { font-size: 11pt; font-weight: 400; }
+  .sheet-a4 .board { width: 90mm; margin: 0 auto 7mm; padding: 2.5mm 0; border: .3mm solid #000; background: none; color: #000; font-size: 13pt; }
+  .sheet-a4 .flip .board { margin: 7mm auto 0; }
+  .sheet-a4 .flip, .sheet-a4 .up { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .sheet-a4 .desks { flex: 1; grid-auto-rows: 1fr; gap: 3.5mm 1.5mm; min-width: 0; }
+  .sheet-a4 .desk { border: .3mm solid #000; border-radius: 1.5mm; font-size: 17pt; }
+  .sheet-a4 .desk small { font-size: 10pt; color: #000; }
+  .sheet-a4 .team-g { grid-template-columns: repeat(4, 1fr); gap: 5mm; }
+  .sheet-a4 .team { padding: 3mm 4mm; border: .3mm solid #000; border-radius: 1.5mm; }
+  .sheet-a4 .team h3 { font-size: 13pt; margin: 0 0 1.5mm; } .sheet-a4 .team li { padding: .6mm 0; font-size: 12pt; } .sheet-a4 .team small { color: #000; }
+  .sheet-a4 .team em { border: .2mm solid #000; background: none; }
+}

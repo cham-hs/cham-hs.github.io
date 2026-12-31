@@ -187,3 +187,33 @@ h1 + .find { margin-top: 0; }
   .find { padding: 16px; }
   .plan-card { padding: 10px; }
 }
+
+/* 학사일정 */
+.ev-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.ev-list li { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.4; }
+.ev-list .dd { padding: 4px 0; border-radius: 8px; background: #e6e9fb; color: var(--accent); text-align: center; font-size: 14px; font-weight: 700; }
+.ev-list .on .dd { background: var(--gold); color: var(--ink); }
+.ev-list .past { opacity: .55; }
+.ev-list .none { display: block; color: var(--sub); }
+.ev-list .ev { font-weight: 600; }
+.ev-list .ev small { margin-left: 6px; font-size: 13px; font-weight: 500; color: var(--sub); }
+.ev-list .when { font-size: 14px; color: var(--sub); }
+.ev-grade button { min-height: 40px; }
+.ev-grade button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+#events .meal-msg:empty { display: none; }
+.meal-nav button:disabled { opacity: .35; cursor: default; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 16px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--line); gap: 1px; }
+.cal b { padding: 9px 0; background: #f8f9fe; text-align: center; font-size: 14px; color: var(--sub); }
+.cal i, .cal div { min-height: 84px; background: var(--card); }
+.cal div { padding: 6px 0; overflow: hidden; }
+.cal span { display: inline-block; min-width: 26px; margin: 0 6px 3px; padding: 1px 4px; border-radius: 7px; font-size: 14px; font-weight: 600; text-align: center; }
+.cal .off span { color: #b3261e; }
+.cal .now span { background: var(--gold); color: var(--ink); }
+.cal em { display: block; margin-bottom: 2px; padding: 2px 5px; background: #e6e9fb; color: var(--accent); font-style: normal; font-size: 12px; font-weight: 600; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal em.rest { background: #f9e7e5; color: #a3261d; }
+@media (max-width: 640px) {
+  .ev-list li { grid-template-columns: 66px minmax(0, 1fr); }
+  .ev-list .when { grid-column: 2; }
+  .cal i, .cal div { min-height: 62px; }
+  .cal em { padding: 1px 2px; font-size: 10px; text-overflow: clip; }
+}

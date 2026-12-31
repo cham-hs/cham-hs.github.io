@@ -1,0 +1,24 @@
+/* 생기부 점검 */
+.page { max-width: 900px; }
+.c-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+.sheet select { width: 100%; min-width: 0; margin-top: 6px; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; font-weight: 500; }
+.sheet select:focus { outline: none; border-color: var(--accent); }
+#sum .r-chips { margin-top: 12px; }
+#list { margin-top: 10px; display: grid; gap: 10px; }
+.one-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; }
+.one-h h3 { margin: 0; font-size: 17px; font-weight: 700; }
+.one-h span { font-size: 15px; font-weight: 600; color: var(--sub); }
+.one-h .over { color: #b3261e; }
+.bar { height: 6px; margin-top: 10px; border-radius: 3px; background: #e4e8f5; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.bar .over { background: #b3261e; }
+.view { margin: 14px 0 0; font-size: 16px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.view mark { padding: 1px 2px; border-radius: 4px; background: #fdeeb4; color: inherit; }
+.view mark.no { background: #f7cfcb; }
+.view mark.same { background: none; border-bottom: 3px solid #8b7ad6; border-radius: 0; }
+.why { margin: 12px 0 0; padding: 0; list-style: none; }
+.why li { padding: 8px 0 8px 12px; border-left: 4px solid #e9c02b; margin-top: 6px; font-size: 15px; line-height: 1.5; background: #fffbec; border-radius: 0 8px 8px 0; }
+.why li.no { border-color: #b3261e; background: #fdf1f0; }
+.why li.same { border-color: #8b7ad6; background: #f5f3fd; }
+.why b { font-weight: 700; }
+.fine { margin: 12px 0 0; font-size: 15px; color: var(--sub); }

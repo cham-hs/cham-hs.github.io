@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- 학생 정보가 밖으로 나가지 않도록, 이 페이지에서는 어디로도 자료를 보낼 수 없게 막아 둠 -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+<title>생기부 점검 - 충암고 도우미</title>
+<link rel="apple-touch-icon" href="icon.png?v=0101-1">
+<link rel="icon" href="icon.png?v=0101-1">
+<link rel="stylesheet" href="style.css?v=0101-1">
+<link rel="stylesheet" href="roster.css?v=0101-1">
+<link rel="stylesheet" href="record.css?v=0101-1">
+</head>
+<body>
+<div class="page">
+  <header class="top"><span class="school">충암고 도우미</span><a href="teacher.html">선생님 페이지</a></header>
+  <main>
+    <h1>생기부 점검</h1>
+    <section class="sheet" id="in">
+      <h2>내용 넣기</h2>
+      <p class="hint">한 명의 글을 그대로 붙여넣거나, 엑셀에서 번호, 이름, 내용 칸을 함께 복사해 여러 명을 한 번에 넣으세요. 내용은 이 화면에서만 쓰고 저장하거나 보내지 않아요.</p>
+      <div class="c-two">
+        <label class="r-f">영역<select id="kind"></select></label>
+        <label class="r-f">최대 글자 수<input type="text" id="limit" inputmode="numeric"></label>
+      </div>
+      <textarea id="paste" rows="7" spellcheck="false" aria-label="점검할 내용" placeholder="여기에 붙여넣으세요."></textarea>
+      <p class="tt-msg" id="msg" role="alert"></p>
+      <div class="r-row"><button type="button" class="r-main" id="run">점검하기</button><label class="r-file">엑셀 고르기<input type="file" id="file" accept=".xlsx,.xls,.csv"></label><button type="button" id="clear" hidden>모두 지우기</button></div>
+    </section>
+    <section class="sheet" id="sum" hidden>
+      <div class="r-bhead"><h2 id="s-title"></h2><button type="button" class="r-link" id="excel">엑셀로 받기</button></div>
+      <div class="r-chips" id="filter" role="group" aria-label="골라 보기"></div>
+      <p class="hint">자주 걸리는 표현을 찾아 주는 참고용이에요. 문맥은 알 수 없으니 표시된 곳은 직접 판단하고, 표시가 없어도 기재요령을 확인하세요. 기준은 2026학년도 고등학교 기재요령이고, 새 학년도에는 바뀔 수 있어요.</p>
+    </section>
+    <div id="list"></div>
+  </main>
+</div>
+<script src="record.js?v=0101-1"></script>
+</body>
+</html>

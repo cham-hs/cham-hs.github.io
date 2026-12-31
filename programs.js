@@ -53,6 +53,16 @@ const BUILT_IN = [
     desc: '수행평가 묶음, 가정통신문 회수, 반별 구분지, 보고서, 파일·봉투 라벨 표지를 골라 바로 인쇄합니다.',
     buttons: [{ label: '열기', url: 'cover.html' }],
   },
+  {
+    name: '자리 바꾸기',
+    desc: '저장한 명단으로 자리와 모둠, 당번을 뽑아 전자칠판에 띄우거나 인쇄합니다.',
+    buttons: [{ label: '열기', url: 'seats.html' }],
+  },
+  {
+    name: '생기부 점검',
+    desc: '글자 수와 바이트, 쓰면 안 되는 표현, 학생끼리 겹치는 문장을 찾아 줍니다.',
+    buttons: [{ label: '열기', url: 'record.html' }],
+  },
 ];
 BUILT_IN.forEach((p) => TEACHER_PROGRAMS.push(p));
 
